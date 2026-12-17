@@ -31,7 +31,7 @@ LONG KexTraySelectedProgram = -1;
 KEXTRAY_DIAG_RESULT KexTrayDiagResults[KEXTRAY_MAX_DIAG_RESULTS];
 ULONG KexTrayNumberOfDiagResults = 0;
 BOOLEAN KexTrayDiagRan = FALSE;
-PWSTR *KexTrayLogFiles = NULL;
+PKEXTRAY_LOGFILE KexTrayLogFiles = NULL;
 ULONG KexTrayNumberOfLogFiles = 0;
 LONG KexTraySelectedLog = -1;
 WCHAR KexTrayLogDir[MAX_PATH];
@@ -178,7 +178,7 @@ VOID KexTrayHandleTrayMessage(
 		return;
 	}
 
-	Menu = CreatePopupMenuW();
+	Menu = CreatePopupMenu();
 
 	if (Menu == NULL) {
 		return;

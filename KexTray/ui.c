@@ -947,13 +947,23 @@ STATIC VOID KtPaintSidebar(
 			Footer.top + SY(22),
 			SX(SIDEBAR_W - 16),
 			Footer.top + SY(40));
-		KtText(
-			DeviceContext,
-			&TextRect,
-			L"VxKex \u0426\u0435\u043d\u0442\u0440 " KEX_VERSION_STR,
-			FontSmall,
-			CLR_TEXT3,
-			DT_LEFT | DT_SINGLELINE);
+		{
+			WCHAR VersionLine[64];
+
+			StringCchPrintf(
+				VersionLine,
+				ARRAYSIZE(VersionLine),
+				L"VxKex \u0426\u0435\u043d\u0442\u0440 %S",
+				KEX_VERSION_STR);
+
+			KtText(
+				DeviceContext,
+				&TextRect,
+				VersionLine,
+				FontSmall,
+				CLR_TEXT3,
+				DT_LEFT | DT_SINGLELINE);
+		}
 	}
 }
 
@@ -1069,7 +1079,7 @@ STATIC VOID KtPaintPrograms(
 			L"VxKex \u0434\u043b\u044f \u0438\u0433\u0440\u044b \u0438\u043b\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u044b.",
 			FontSmall,
 			CLR_TEXT2,
-			DT_CENTER | DT_WORDELLIPSIS);
+			DT_CENTER | DT_WORD_ELLIPSIS);
 	}
 
 	for (Index = 0; Index < KexTrayNumberOfPrograms; Index = Index + 1) {
@@ -1222,7 +1232,7 @@ STATIC VOID KtPaintPrograms(
 			L"\u0430\u043d\u0442\u0438\u0447\u0438\u0442\u043e\u0432.",
 			FontSmall,
 			CLR_TEXT2,
-			DT_CENTER | DT_WORDELLIPSIS);
+			DT_CENTER | DT_WORD_ELLIPSIS);
 	} else {
 		PKEXTRAY_PROGRAM Program;
 		KT_DETAIL Detail;
@@ -1486,7 +1496,7 @@ STATIC VOID KtPaintDiagnostics(
 			L"\u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u044b \u043b\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f \u0438 \u0441\u043b\u0443\u0436\u0431\u044b \u0430\u043d\u0442\u0438\u0447\u0438\u0442\u043e\u0432.",
 			FontSmall,
 			CLR_TEXT2,
-			DT_CENTER | DT_WORDELLIPSIS);
+			DT_CENTER | DT_WORD_ELLIPSIS);
 	}
 
 	for (Index = 0; Index < KexTrayNumberOfDiagResults; Index = Index + 1) {
@@ -1549,7 +1559,7 @@ STATIC VOID KtPaintDiagnostics(
 			Result->Detail,
 			FontSmall,
 			CLR_TEXT2,
-			DT_LEFT | DT_WORDELLIPSIS);
+			DT_LEFT | DT_WORD_ELLIPSIS);
 	}
 
 	RestoreDC(DeviceContext, SaveState);
@@ -1663,7 +1673,7 @@ STATIC VOID KtPaintLogs(
 				L"\u043e\u0448\u0438\u0431\u043a\u0438 \u0431\u0443\u0434\u0443\u0442 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u044b \u0441\u044e\u0434\u0430.",
 				FontSmall,
 				CLR_TEXT2,
-				DT_CENTER | DT_WORDELLIPSIS);
+				DT_CENTER | DT_WORD_ELLIPSIS);
 		} else {
 			KtText(
 				DeviceContext,
@@ -1683,7 +1693,7 @@ STATIC VOID KtPaintLogs(
 				L"VxKex \u0432 \u0438\u0433\u0440\u0430\u0445.",
 				FontSmall,
 				CLR_TEXT2,
-				DT_CENTER | DT_WORDELLIPSIS);
+				DT_CENTER | DT_WORD_ELLIPSIS);
 		}
 	}
 
@@ -1968,7 +1978,7 @@ STATIC VOID KtPaintSettings(
 		L"\u0418\u0441\u0445\u043e\u0434\u043d\u044b\u0439 \u043a\u043e\u0434: KOFA14888/Vxkex (VxKex \u2014 vxiiduu).",
 		FontSmall,
 		CLR_TEXT2,
-		DT_LEFT | DT_WORDELLIPSIS);
+		DT_LEFT | DT_WORD_ELLIPSIS);
 }
 
 STATIC VOID KtPaint(

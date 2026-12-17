@@ -1,11 +1,26 @@
 #pragma once
 
 #include "buildcfg.h"
+#include "resource.h"
 #include <KexComm.h>
 #include <KexDll.h>
 #include <KexGui.h>
 #include <KxCfgHlp.h>
 #include <ShlObj.h>
+#include <winreg.h>
+
+//
+// Some include orders in this project do not pull in winreg.h; provide the
+// predefined key handles ourselves if the SDK has not defined them.
+//
+
+#ifndef HKCU
+#  define HKCU ((HKEY)(ULONG_PTR)((LONG)0x80000001))
+#endif
+
+#ifndef HKLM
+#  define HKLM ((HKEY)(ULONG_PTR)((LONG)0x80000002))
+#endif
 
 //
 // Window class and tray icon message.
