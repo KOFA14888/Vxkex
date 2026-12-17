@@ -152,6 +152,8 @@ typedef enum _KEXTRAY_REGION {
 	RegionChkStartMinimized,
 	RegionChkCloseToTray,
 	RegionBtnOpenKexDir,
+	RegionBtnMin,
+	RegionBtnClose,
 	RegionCount
 } KEXTRAY_REGION;
 

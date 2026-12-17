@@ -37,6 +37,7 @@
 #define SIDEBAR_W		240
 #define CONTENT_PAD		26
 #define TOPBAR_H		78
+#define CAPTION_H		34
 #define DETAIL_W		330
 #define DETAIL_GAP		16
 #define ROW_H			58
@@ -94,6 +95,9 @@ STATIC RECT KtClientRect;
 
 typedef struct _KT_LAYOUT {
 	RECT	Sidebar;
+	RECT	Caption;
+	RECT	BtnMin;
+	RECT	BtnClose;
 	RECT	Nav[4];
 	RECT	Title;
 	RECT	Subtitle;
@@ -514,34 +518,44 @@ STATIC VOID KtBuildLayout(
 
 	RtlZeroMemory(Layout, sizeof(KT_LAYOUT));
 
-	SetRect(&Layout->Sidebar, 0, 0, SX(SIDEBAR_W), Height);
+	//
+	// Custom title bar (the window has no standard non-client area).
+	//
+
+	SetRect(&Layout->Caption, 0, 0, Width, SY(CAPTION_H));
+	SetRect(&Layout->BtnMin,
+		Width - SX(92), 0, Width - SX(46), SY(CAPTION_H));
+	SetRect(&Layout->BtnClose,
+		Width - SX(46), 0, Width, SY(CAPTION_H));
+
+	SetRect(&Layout->Sidebar, 0, SY(CAPTION_H), SX(SIDEBAR_W), Height);
 
 	ContentLeft = SX(SIDEBAR_W + CONTENT_PAD);
 	ContentRight = Width - SX(CONTENT_PAD);
 	ContentWidth = ContentRight - ContentLeft;
 
-	SetRect(&Layout->Title, ContentLeft, SY(18), ContentRight, SY(48));
-	SetRect(&Layout->Subtitle, ContentLeft, SY(48), ContentRight, SY(68));
+	SetRect(&Layout->Title, ContentLeft, SY(18 + CAPTION_H), ContentRight, SY(48 + CAPTION_H));
+	SetRect(&Layout->Subtitle, ContentLeft, SY(48 + CAPTION_H), ContentRight, SY(68 + CAPTION_H));
 
 	//
 	// Top-right buttons on the programs page.
 	//
 
 	SetRect(&Layout->BtnRemove,
-		ContentRight - SX(130), SY(20), ContentRight, SY(54));
+		ContentRight - SX(130), SY(20 + CAPTION_H), ContentRight, SY(54 + CAPTION_H));
 	SetRect(&Layout->BtnAdd,
-		ContentRight - SX(130) - SX(10) - SX(150), SY(20),
-		ContentRight - SX(140), SY(54));
+		ContentRight - SX(130) - SX(10) - SX(150), SY(20 + CAPTION_H),
+		ContentRight - SX(140), SY(54 + CAPTION_H));
 
 	//
 	// Program list and detail panel.
 	//
 
 	SetRect(&Layout->ListCard,
-		ContentLeft, SY(TOPBAR_H),
+		ContentLeft, SY(TOPBAR_H + CAPTION_H),
 		ContentRight - SX(DETAIL_W + DETAIL_GAP), Height - SY(CONTENT_PAD));
 	SetRect(&Layout->DetailCard,
-		ContentRight - SX(DETAIL_W), SY(TOPBAR_H),
+		ContentRight - SX(DETAIL_W), SY(TOPBAR_H + CAPTION_H),
 		ContentRight, Height - SY(CONTENT_PAD));
 
 	//
@@ -549,52 +563,52 @@ STATIC VOID KtBuildLayout(
 	//
 
 	SetRect(&Layout->BtnCopy,
-		ContentRight - SX(170), SY(20), ContentRight, SY(54));
+		ContentRight - SX(170), SY(20 + CAPTION_H), ContentRight, SY(54 + CAPTION_H));
 	SetRect(&Layout->BtnCheck,
-		ContentRight - SX(170) - SX(10) - SX(140), SY(20),
-		ContentRight - SX(180), SY(54));
+		ContentRight - SX(170) - SX(10) - SX(140), SY(20 + CAPTION_H),
+		ContentRight - SX(180), SY(54 + CAPTION_H));
 	SetRect(&Layout->DiagCard,
-		ContentLeft, SY(TOPBAR_H), ContentRight, Height - SY(CONTENT_PAD));
+		ContentLeft, SY(TOPBAR_H + CAPTION_H), ContentRight, Height - SY(CONTENT_PAD));
 
 	//
 	// Logs page buttons.
 	//
 
 	SetRect(&Layout->BtnToggleLogging,
-		ContentRight - SX(230), SY(20), ContentRight, SY(54));
+		ContentRight - SX(230), SY(20 + CAPTION_H), ContentRight, SY(54 + CAPTION_H));
 	SetRect(&Layout->BtnOpenLogDir,
-		ContentRight - SX(230) - SX(10) - SX(150), SY(20),
-		ContentRight - SX(240), SY(54));
+		ContentRight - SX(230) - SX(10) - SX(150), SY(20 + CAPTION_H),
+		ContentRight - SX(240), SY(54 + CAPTION_H));
 	SetRect(&Layout->BtnCopyLogs,
-		ContentRight - SX(400) - SX(170), SY(20),
-		ContentRight - SX(400), SY(54));
+		ContentRight - SX(400) - SX(170), SY(20 + CAPTION_H),
+		ContentRight - SX(400), SY(54 + CAPTION_H));
 	SetRect(&Layout->LogCard,
-		ContentLeft, SY(TOPBAR_H), ContentRight, Height - SY(CONTENT_PAD));
+		ContentLeft, SY(TOPBAR_H + CAPTION_H), ContentRight, Height - SY(CONTENT_PAD));
 
 	//
 	// Settings page cards.
 	//
 
 	SetRect(&Layout->CardAutostart,
-		ContentLeft, SY(TOPBAR_H), ContentRight, SY(TOPBAR_H + 176));
+		ContentLeft, SY(TOPBAR_H + CAPTION_H), ContentRight, SY(TOPBAR_H + CAPTION_H + 176));
 	SetRect(&Layout->CardSystem,
-		ContentLeft, SY(TOPBAR_H + 192), ContentRight, SY(TOPBAR_H + 316));
+		ContentLeft, SY(TOPBAR_H + CAPTION_H + 192), ContentRight, SY(TOPBAR_H + CAPTION_H + 316));
 	SetRect(&Layout->CardAbout,
-		ContentLeft, SY(TOPBAR_H + 332), ContentRight, SY(TOPBAR_H + 470));
+		ContentLeft, SY(TOPBAR_H + CAPTION_H + 332), ContentRight, SY(TOPBAR_H + CAPTION_H + 470));
 
 	SetRect(&Layout->ChkAutostart,
-		ContentLeft + SX(20), SY(TOPBAR_H + 54),
-		ContentRight - SX(20), SY(TOPBAR_H + 82));
+		ContentLeft + SX(20), SY(TOPBAR_H + CAPTION_H + 54),
+		ContentRight - SX(20), SY(TOPBAR_H + CAPTION_H + 82));
 	SetRect(&Layout->ChkStartMin,
-		ContentLeft + SX(20), SY(TOPBAR_H + 92),
-		ContentRight - SX(20), SY(TOPBAR_H + 120));
+		ContentLeft + SX(20), SY(TOPBAR_H + CAPTION_H + 92),
+		ContentRight - SX(20), SY(TOPBAR_H + CAPTION_H + 120));
 	SetRect(&Layout->ChkCloseTray,
-		ContentLeft + SX(20), SY(TOPBAR_H + 130),
-		ContentRight - SX(20), SY(TOPBAR_H + 158));
+		ContentLeft + SX(20), SY(TOPBAR_H + CAPTION_H + 130),
+		ContentRight - SX(20), SY(TOPBAR_H + CAPTION_H + 158));
 
 	SetRect(&Layout->BtnOpenKexDir,
-		ContentRight - SX(200), SY(TOPBAR_H + 228),
-		ContentRight - SX(20), SY(TOPBAR_H + 262));
+		ContentRight - SX(200), SY(TOPBAR_H + CAPTION_H + 228),
+		ContentRight - SX(20), SY(TOPBAR_H + CAPTION_H + 262));
 
 	UNREFERENCED_PARAMETER(ContentWidth);
 }
@@ -821,7 +835,7 @@ STATIC VOID KtPaintSidebar(
 	// Logo.
 	//
 
-	SetRect(&TextRect, SX(24), SY(24), SX(SIDEBAR_W - 24), SY(50));
+	SetRect(&TextRect, SX(24), SY(24 + CAPTION_H), SX(SIDEBAR_W - 24), SY(50 + CAPTION_H));
 	KtText(
 		DeviceContext,
 		&TextRect,
@@ -830,7 +844,7 @@ STATIC VOID KtPaintSidebar(
 		CLR_TEXT,
 		DT_LEFT | DT_SINGLELINE);
 
-	SetRect(&TextRect, SX(24), SY(52), SX(SIDEBAR_W - 24), SY(70));
+	SetRect(&TextRect, SX(24), SY(52 + CAPTION_H), SX(SIDEBAR_W - 24), SY(70 + CAPTION_H));
 	KtText(
 		DeviceContext,
 		&TextRect,
@@ -846,9 +860,9 @@ STATIC VOID KtPaintSidebar(
 	KtLine(
 		DeviceContext,
 		SX(24),
-		SY(86),
+		SY(86 + CAPTION_H),
 		SX(SIDEBAR_W - 24),
-		SY(86),
+		SY(86 + CAPTION_H),
 		CLR_BORDER,
 		1);
 
@@ -861,7 +875,7 @@ STATIC VOID KtPaintSidebar(
 		BOOLEAN Active;
 		BOOLEAN Hot;
 
-		Y = SY(NAV_TOP) + Index * (SY(NAV_H) + SY(4));
+		Y = SY(NAV_TOP + CAPTION_H) + Index * (SY(NAV_H) + SY(4));
 		SetRect(&Item, SX(NAV_X), Y, SX(NAV_X + NAV_W), Y + SY(NAV_H));
 
 		Active = ((ULONG)KexTrayCurrentPage == (ULONG)Index);
@@ -2053,6 +2067,64 @@ STATIC VOID KtPaint(
 		break;
 	}
 
+	//
+	// Custom title bar. Drawn last so it overlaps nothing else; the window
+	// has no standard non-client area (WM_NCCALCSIZE).
+	//
+
+	{
+		RECT CaptionRect;
+		RECT TextRect;
+		RECT ButtonRect;
+
+		SetRect(&CaptionRect, 0, 0, Width, SY(CAPTION_H));
+		KtFill(MemoryDevice, &CaptionRect, CLR_SIDEBAR);
+		KtLine(MemoryDevice,
+			0, SY(CAPTION_H) - 1, Width, SY(CAPTION_H) - 1, CLR_BORDER, 1);
+
+		SetRect(&TextRect, SX(14), 0, Width - SX(110), SY(CAPTION_H));
+		KtText(
+			MemoryDevice,
+			&TextRect,
+			L"VxKex \u0426\u0435\u043d\u0442\u0440",
+			FontBodyBold,
+			CLR_TEXT,
+			DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+
+		SetRect(&ButtonRect,
+			Width - SX(92), 0, Width - SX(46), SY(CAPTION_H));
+
+		if (HotRegion == RegionBtnMin || DownRegion == RegionBtnMin) {
+			KtFill(MemoryDevice, &ButtonRect,
+				DownRegion == RegionBtnMin ? CLR_BTN_PRESS : CLR_BTN_HOVER);
+		}
+
+		KtText(
+			MemoryDevice,
+			&ButtonRect,
+			L"\u2013",
+			FontBodyBold,
+			CLR_TEXT,
+			DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+		SetRect(&ButtonRect, Width - SX(46), 0, Width, SY(CAPTION_H));
+
+		if (HotRegion == RegionBtnClose || DownRegion == RegionBtnClose) {
+			KtFill(MemoryDevice, &ButtonRect,
+				DownRegion == RegionBtnClose ? RGB(198, 57, 55) : CLR_ERR);
+		}
+
+		KtText(
+			MemoryDevice,
+			&ButtonRect,
+			L"\u2715",
+			FontBodyBold,
+			CLR_TEXT,
+			DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+	}
+
+	KtBorder(MemoryDevice, &Client, CLR_BORDER);
+
 	BitBlt(
 		DeviceContext,
 		0,
@@ -2099,6 +2171,18 @@ STATIC KEXTRAY_REGION KtHitTest(
 	HitPoint.y = Y;
 
 	//
+	// Custom title bar buttons.
+	//
+
+	if (PtInRect(&Layout.BtnClose, HitPoint)) {
+		return RegionBtnClose;
+	}
+
+	if (PtInRect(&Layout.BtnMin, HitPoint)) {
+		return RegionBtnMin;
+	}
+
+	//
 	// Sidebar navigation.
 	//
 
@@ -2110,9 +2194,9 @@ STATIC KEXTRAY_REGION KtHitTest(
 
 			SetRect(&Item,
 				SX(NAV_X),
-				SY(NAV_TOP) + NavIndex * (SY(NAV_H) + SY(4)),
+				SY(NAV_TOP + CAPTION_H) + NavIndex * (SY(NAV_H) + SY(4)),
 				SX(NAV_X + NAV_W),
-				SY(NAV_TOP) + NavIndex * (SY(NAV_H) + SY(4)) + SY(NAV_H));
+				SY(NAV_TOP + CAPTION_H) + NavIndex * (SY(NAV_H) + SY(4)) + SY(NAV_H));
 
 			if (PtInRect(&Item, HitPoint)) {
 				return (KEXTRAY_REGION)(RegionNavPrograms + NavIndex);
@@ -2534,6 +2618,14 @@ STATIC VOID KtActivate(
 
 	case RegionBtnCopyLogs:
 		KexTrayCopyAllLogs();
+		break;
+
+	case RegionBtnMin:
+		SendMessage(KexTrayMainWindow, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+		break;
+
+	case RegionBtnClose:
+		SendMessage(KexTrayMainWindow, WM_CLOSE, 0, 0);
 		break;
 
 	case RegionBtnToggleLogging:
@@ -2987,13 +3079,133 @@ LRESULT CALLBACK KexTrayWindowProc(
 
 		return 0;
 
+	case WM_NCCALCSIZE:
+		//
+		// Custom frame: the client area covers the entire window. Borders,
+		// caption and buttons are drawn by KtPaint.
+		//
+		return 0;
+
+	case WM_NCHITTEST:
+	{
+		POINT Point;
+		POINT ClientPoint;
+		RECT WindowRect;
+		RECT ButtonRect;
+		INT WindowWidth;
+		INT Edge;
+
+		Point.x = (SHORT)LOWORD(LParam);
+		Point.y = (SHORT)HIWORD(LParam);
+
+		GetWindowRect(Window, &WindowRect);
+		Edge = SX(6);
+
+		if (!IsZoomed(Window)) {
+			BOOLEAN LeftEdge;
+			BOOLEAN RightEdge;
+			BOOLEAN TopEdge;
+			BOOLEAN BottomEdge;
+
+			LeftEdge = Point.x < WindowRect.left + Edge;
+			RightEdge = Point.x >= WindowRect.right - Edge;
+			TopEdge = Point.y < WindowRect.top + Edge;
+			BottomEdge = Point.y >= WindowRect.bottom - Edge;
+
+			if (TopEdge && LeftEdge) {
+				return HTTOPLEFT;
+			}
+
+			if (TopEdge && RightEdge) {
+				return HTTOPRIGHT;
+			}
+
+			if (BottomEdge && LeftEdge) {
+				return HTBOTTOMLEFT;
+			}
+
+			if (BottomEdge && RightEdge) {
+				return HTBOTTOMRIGHT;
+			}
+
+			if (LeftEdge) {
+				return HTLEFT;
+			}
+
+			if (RightEdge) {
+				return HTRIGHT;
+			}
+
+			if (TopEdge) {
+				return HTTOP;
+			}
+
+			if (BottomEdge) {
+				return HTBOTTOM;
+			}
+		}
+
+		if (Point.y < WindowRect.top + SY(CAPTION_H)) {
+			ClientPoint = Point;
+			ScreenToClient(Window, &ClientPoint);
+			WindowWidth = WindowRect.right - WindowRect.left;
+
+			SetRect(&ButtonRect,
+				WindowWidth - SX(92), 0,
+				WindowWidth - SX(46), SY(CAPTION_H));
+
+			if (PtInRect(&ButtonRect, ClientPoint)) {
+				break;
+			}
+
+			SetRect(&ButtonRect,
+				WindowWidth - SX(46), 0,
+				WindowWidth, SY(CAPTION_H));
+
+			if (PtInRect(&ButtonRect, ClientPoint)) {
+				break;
+			}
+
+			//
+			// Everything else in the strip is the caption: the system
+			// handles dragging, double-click maximize and the menu.
+			//
+
+			return HTCAPTION;
+		}
+
+		break;
+	}
+
 	case WM_GETMINMAXINFO:
 	{
 		PMINMAXINFO MinMaxInfo;
+		MONITORINFO MonitorInfo;
+		HMONITOR Monitor;
 
 		MinMaxInfo = (PMINMAXINFO)LParam;
 		MinMaxInfo->ptMinTrackSize.x = SX(920);
 		MinMaxInfo->ptMinTrackSize.y = SY(700);
+
+		//
+		// The custom frame reserves no non-client area, so keep a maximized
+		// window inside the monitor work area (off the taskbar).
+		//
+
+		Monitor = MonitorFromWindow(Window, MONITOR_DEFAULTTONEAREST);
+		MonitorInfo.cbSize = sizeof(MonitorInfo);
+
+		if (GetMonitorInfo(Monitor, &MonitorInfo)) {
+			MinMaxInfo->ptMaxPosition.x =
+				MonitorInfo.rcWork.left - MonitorInfo.rcMonitor.left;
+			MinMaxInfo->ptMaxPosition.y =
+				MonitorInfo.rcWork.top - MonitorInfo.rcMonitor.top;
+			MinMaxInfo->ptMaxSize.x =
+				MonitorInfo.rcWork.right - MonitorInfo.rcWork.left;
+			MinMaxInfo->ptMaxSize.y =
+				MonitorInfo.rcWork.bottom - MonitorInfo.rcWork.top;
+		}
+
 		return 0;
 	}
 
