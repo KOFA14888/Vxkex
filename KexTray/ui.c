@@ -1293,7 +1293,7 @@ STATIC VOID KtPaintPrograms(
 				Label,
 				ARRAYSIZE(Label),
 				L"%s   \u25be",
-				KtWinVerLabel(Program->Configuration.WinVerSpoof));
+				KtWinVerLabel(Program->Configuration.IfeoParameters.WinVerSpoof));
 
 			ButtonRect = Detail.BtnWinVer;
 			KtRoundRect(
@@ -1322,21 +1322,21 @@ STATIC VOID KtPaintPrograms(
 			DeviceContext,
 			&Detail.ChkStrong,
 			L"\u0421\u0438\u043b\u044c\u043d\u0430\u044f \u043f\u043e\u0434\u043c\u0435\u043d\u0430 \u0432\u0435\u0440\u0441\u0438\u0438 (\u0434\u043b\u044f \u0430\u043d\u0442\u0438\u0447\u0438\u0442\u043e\u0432)",
-			Program->Configuration.StrongVersionSpoof != 0,
+			Program->Configuration.IfeoParameters.StrongVersionSpoof != 0,
 			HotRegion == RegionChkStrongSpoof);
 
 		KtCheckRow(
 			DeviceContext,
 			&Detail.ChkNoChild,
 			L"\u041d\u0435 \u0440\u0430\u0441\u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u044f\u0442\u044c \u043d\u0430 \u0434\u043e\u0447\u0435\u0440\u043d\u0438\u0435 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u044b",
-			!!Program->Configuration.DisableForChild,
+			!!Program->Configuration.IfeoParameters.DisableForChild,
 			HotRegion == RegionChkNoChild);
 
 		KtCheckRow(
 			DeviceContext,
 			&Detail.ChkNoAsh,
 			L"\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043e\u0441\u043e\u0431\u044b\u0435 \u0445\u0430\u043a\u0438 (AppSpecific)",
-			!!Program->Configuration.DisableAppSpecific,
+			!!Program->Configuration.IfeoParameters.DisableAppSpecific,
 			HotRegion == RegionChkNoAsh);
 
 		//
@@ -2439,13 +2439,13 @@ STATIC VOID KtActivate(
 			ULONG Next;
 
 			Program = &KexTrayPrograms[KexTraySelectedProgram];
-			Next = Program->Configuration.WinVerSpoof + 1;
+			Next = Program->Configuration.IfeoParameters.WinVerSpoof + 1;
 
 			if (Next > WinVerSpoofWin11) {
 				Next = WinVerSpoofNone;
 			}
 
-			Program->Configuration.WinVerSpoof = Next;
+			Program->Configuration.IfeoParameters.WinVerSpoof = Next;
 
 			if (!KexTraySaveSelectedConfiguration()) {
 				KxCfgGetConfiguration(
@@ -2460,8 +2460,8 @@ STATIC VOID KtActivate(
 			(ULONG)KexTraySelectedProgram < KexTrayNumberOfPrograms) {
 			Program = &KexTrayPrograms[KexTraySelectedProgram];
 
-			Program->Configuration.StrongVersionSpoof =
-				(Program->Configuration.StrongVersionSpoof != 0) ?
+			Program->Configuration.IfeoParameters.StrongVersionSpoof =
+				(Program->Configuration.IfeoParameters.StrongVersionSpoof != 0) ?
 				0 : KEX_STRONGSPOOF_SHAREDUSERDATA |
 					KEX_STRONGSPOOF_REGISTRY;
 
@@ -2477,8 +2477,8 @@ STATIC VOID KtActivate(
 		if (KexTraySelectedProgram >= 0 &&
 			(ULONG)KexTraySelectedProgram < KexTrayNumberOfPrograms) {
 			Program = &KexTrayPrograms[KexTraySelectedProgram];
-			Program->Configuration.DisableForChild =
-				!Program->Configuration.DisableForChild;
+			Program->Configuration.IfeoParameters.DisableForChild =
+				!Program->Configuration.IfeoParameters.DisableForChild;
 
 			if (!KexTraySaveSelectedConfiguration()) {
 				KxCfgGetConfiguration(
@@ -2492,8 +2492,8 @@ STATIC VOID KtActivate(
 		if (KexTraySelectedProgram >= 0 &&
 			(ULONG)KexTraySelectedProgram < KexTrayNumberOfPrograms) {
 			Program = &KexTrayPrograms[KexTraySelectedProgram];
-			Program->Configuration.DisableAppSpecific =
-				!Program->Configuration.DisableAppSpecific;
+			Program->Configuration.IfeoParameters.DisableAppSpecific =
+				!Program->Configuration.IfeoParameters.DisableAppSpecific;
 
 			if (!KexTraySaveSelectedConfiguration()) {
 				KxCfgGetConfiguration(

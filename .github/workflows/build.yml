@@ -154,6 +154,8 @@ jobs:
             echo ::group::MSBuild x64 errors
             findstr /R /N /C:" error " /C:": error" msbuild_x64.log > errors_x64.txt 2>nul
           findstr /R /N /C:" warning C" msbuild_x64.log >> errors_x64.txt 2>nul
+            findstr /V /C:"C2220" errors_x64.txt > errors_x64.tmp 2>nul
+            move /Y errors_x64.tmp errors_x64.txt >nul
             for /f "usebackq delims=" %%L in ("errors_x64.txt") do @echo ::error::%%L
             findstr /R /N /C:" error " /C:": error" msbuild_x64.log
             echo ::endgroup::
@@ -173,6 +175,8 @@ jobs:
             echo ::group::MSBuild Win32 errors
             findstr /R /N /C:" error " /C:": error" msbuild_win32.log > errors_win32.txt 2>nul
           findstr /R /N /C:" warning C" msbuild_win32.log >> errors_win32.txt 2>nul
+            findstr /V /C:"C2220" errors_win32.txt > errors_win32.tmp 2>nul
+            move /Y errors_win32.tmp errors_win32.txt >nul
             for /f "usebackq delims=" %%L in ("errors_win32.txt") do @echo ::error::%%L
             findstr /R /N /C:" error " /C:": error" msbuild_win32.log
             echo ::endgroup::

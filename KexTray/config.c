@@ -215,7 +215,7 @@ VOID KexTraySetAutostart(
 				0,
 				REG_SZ,
 				(const BYTE *)ExePath,
-				(wcslen(ExePath) + 1) * sizeof(WCHAR));
+				(DWORD)((wcslen(ExePath) + 1) * sizeof(WCHAR)));
 		}
 	} else {
 		RegDeleteValueW(KeyHandle, KEXTRAY_RUN_VALUE_NAME);
@@ -689,11 +689,11 @@ VOID KexTrayApplyPreset(
 	// that refuse to run on Windows 7 expect.
 	//
 
-	Program->Configuration.WinVerSpoof = WinVerSpoofWin10;
-	Program->Configuration.StrongVersionSpoof =
+	Program->Configuration.IfeoParameters.WinVerSpoof = WinVerSpoofWin10;
+	Program->Configuration.IfeoParameters.StrongVersionSpoof =
 		KEX_STRONGSPOOF_SHAREDUSERDATA | KEX_STRONGSPOOF_REGISTRY;
-	Program->Configuration.DisableForChild = FALSE;
-	Program->Configuration.DisableAppSpecific = FALSE;
+	Program->Configuration.IfeoParameters.DisableForChild = FALSE;
+	Program->Configuration.IfeoParameters.DisableAppSpecific = FALSE;
 
 	if (PresetIndex == 2) {
 		//
@@ -701,7 +701,7 @@ VOID KexTrayApplyPreset(
 		// client loads the Kx DLLs normally.
 		//
 
-		Program->Configuration.DllRewriteExemptions[0] = L'\0';
+		Program->Configuration.IfeoParameters.DllRewriteExemptions[0] = L'\0';
 	}
 
 	if (!KexTraySaveSelectedConfiguration()) {

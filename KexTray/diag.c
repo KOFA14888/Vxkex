@@ -148,7 +148,7 @@ STATIC BOOLEAN KexTrayCbsPackagePresent(
 	Index = 0;
 
 	for (;;) {
-		NameLength = ARRAYSIZE(NameBuffer) - 1;
+		NameLength = (ULONG)(ARRAYSIZE(NameBuffer) - 1);
 		NameBuffer[0] = L'\0';
 
 		if (RegEnumKeyExW(
@@ -252,7 +252,7 @@ STATIC BOOLEAN KexTrayQueryTestSigning(
 		if (!ReadFile(
 				ReadHandle,
 				Buffer + BytesRead,
-				sizeof(Buffer) - BytesRead - 1,
+				(DWORD)(sizeof(Buffer) - BytesRead - 1),
 				&Chunk,
 				NULL) ||
 			Chunk == 0) {
@@ -757,7 +757,7 @@ VOID KexTrayCopyDiagReport(
 			if (StringCchCat(Report, _Remaining, (Text)) != S_OK) {	\
 				goto AppendDone;									\
 			}														\
-			Position = Position + wcslen(Text);						\
+			Position = Position + (ULONG)wcslen(Text);						\
 		} while (0)
 
 	StringCchPrintf(
