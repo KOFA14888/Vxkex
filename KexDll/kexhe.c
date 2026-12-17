@@ -80,7 +80,7 @@ STATIC BOOLEAN KexpUsStartsWith(
 		return FALSE;
 	}
 
-	RtlInitConstantUnicodeString(&PrefixUS, Prefix);
+	RtlInitUnicodeString(&PrefixUS, Prefix);
 
 	return RtlPrefixUnicodeString(&PrefixUS, String, TRUE);
 }
@@ -402,7 +402,7 @@ STATIC BOOLEAN KexpReportMissingComponent(
 		HintEn);
 
 	KexMessageBox(
-		MB_OK | MB_ICONERROR | MB_SETFOREGROUND,
+		MB_OK | MB_ICONERROR,
 		L"VxKex",
 		Message);
 

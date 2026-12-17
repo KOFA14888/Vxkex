@@ -336,7 +336,7 @@ STATIC NTSTATUS NTAPI Ext_RtlVerifyVersionInfo(
 
 		Condition = (ULONG) ((ConditionMask >> (Index * 4)) & 0xF);
 
-		if (Condition == 0 || Condition >= VER_CONDITION_MAXIMUM) {
+		if (Condition == 0 || Condition > VER_OR) {
 			return STATUS_INVALID_PARAMETER;
 		}
 
