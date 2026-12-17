@@ -146,6 +146,7 @@ typedef enum _KEXTRAY_REGION {
 	RegionBtnCopy,
 	RegionBtnOpenLogDir,
 	RegionBtnToggleLogging,
+	RegionBtnCopyLogs,
 	RegionLogRow,
 	RegionChkAutostart,
 	RegionChkStartMinimized,
@@ -268,6 +269,9 @@ VOID KexTrayRunDiagnostics(
 	VOID);
 
 VOID KexTrayCopyDiagReport(
+	VOID);
+
+VOID KexTrayCopyAllLogs(
 	VOID);
 
 //

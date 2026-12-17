@@ -106,6 +106,7 @@ typedef struct _KT_LAYOUT {
 	RECT	DiagCard;
 	RECT	BtnOpenLogDir;
 	RECT	BtnToggleLogging;
+	RECT	BtnCopyLogs;
 	RECT	LogCard;
 	RECT	CardAutostart;
 	RECT	CardSystem;
@@ -564,6 +565,9 @@ STATIC VOID KtBuildLayout(
 	SetRect(&Layout->BtnOpenLogDir,
 		ContentRight - SX(230) - SX(10) - SX(150), SY(20),
 		ContentRight - SX(240), SY(54));
+	SetRect(&Layout->BtnCopyLogs,
+		ContentRight - SX(400) - SX(170), SY(20),
+		ContentRight - SX(400), SY(54));
 	SetRect(&Layout->LogCard,
 		ContentLeft, SY(TOPBAR_H), ContentRight, Height - SY(CONTENT_PAD));
 
@@ -1606,6 +1610,14 @@ STATIC VOID KtPaintLogs(
 
 	KtButton(
 		DeviceContext,
+		&Layout->BtnCopyLogs,
+		L"\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432\u0441\u0435",
+		ButtonSecondary,
+		HotRegion == RegionBtnCopyLogs,
+		DownRegion == RegionBtnCopyLogs);
+
+	KtButton(
+		DeviceContext,
 		&Layout->BtnOpenLogDir,
 		L"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0430\u043f\u043a\u0443",
 		ButtonSecondary,
@@ -2283,6 +2295,10 @@ STATIC KEXTRAY_REGION KtHitTest(
 		return RegionNone;
 
 	case PageLogs:
+		if (PtInRect(&Layout.BtnCopyLogs, HitPoint)) {
+			return RegionBtnCopyLogs;
+		}
+
 		if (PtInRect(&Layout.BtnOpenLogDir, HitPoint)) {
 			return RegionBtnOpenLogDir;
 		}
@@ -2514,6 +2530,10 @@ STATIC VOID KtActivate(
 
 	case RegionBtnOpenLogDir:
 		KexTrayOpenLogDir();
+		break;
+
+	case RegionBtnCopyLogs:
+		KexTrayCopyAllLogs();
 		break;
 
 	case RegionBtnToggleLogging:

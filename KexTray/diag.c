@@ -850,3 +850,251 @@ AppendDone:
 		L"VxKex \u0426\u0435\u043d\u0442\u0440",
 		MB_OK | MB_ICONINFORMATION);
 }
+
+//
+// Copy the contents of every log file (newest first) to the clipboard as
+// plain text, decoded from the binary VXLL format, so that launch failures
+// can be diagnosed by pasting the text somewhere else.
+//
+
+#define KEXTRAY_LOGS_COPY_MAX_CCH (512 * 1024)
+
+VOID KexTrayCopyAllLogs(
+	VOID)
+{
+	WCHAR *Text;
+	ULONG CapacityCch;
+	ULONG Position;
+	WCHAR Line[2048];
+	ULONG FileIndex;
+	BOOLEAN AnyFile;
+	HANDLE Memory;
+
+	if (KexTrayNumberOfLogFiles == 0 || KexTrayLogFiles == NULL) {
+		MessageBoxW(
+			KexTrayMainWindow,
+			L"\u041d\u0435\u0442 \u0444\u0430\u0439\u043b\u043e\u0432 \u0436\u0443\u0440\u043d\u0430\u043b\u0430. \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0436\u0443\u0440\u043d\u0430\u043b\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u043d\u0430 \u0432\u043a\u043b\u0430\u0434\u043a\u0435 \u00ab\u0416\u0443\u0440\u043d\u0430\u043b\u044b\u00bb \u0438 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 \u0438\u0433\u0440\u0443.",
+			L"VxKex \u0426\u0435\u043d\u0442\u0440",
+			MB_OK | MB_ICONINFORMATION);
+		return;
+	}
+
+	CapacityCch = KEXTRAY_LOGS_COPY_MAX_CCH;
+	Text = (WCHAR *)LocalAlloc(LMEM_FIXED, CapacityCch * sizeof(WCHAR));
+
+	if (Text == NULL) {
+		return;
+	}
+
+	Text[0] = L'\0';
+	Position = 0;
+	AnyFile = FALSE;
+
+	#define KT_LOG_APPEND(TextToAppend)\
+		do {\
+			ULONG _Remaining;\
+			_Remaining = CapacityCch - Position;\
+			if (StringCchCat(Text, _Remaining, (TextToAppend)) != S_OK) {\
+				goto CopyDone;\
+			}\
+			Position = Position + (ULONG)wcslen(TextToAppend);\
+		} while (0)
+
+	for (FileIndex = 0; FileIndex < KexTrayNumberOfLogFiles; FileIndex++) {
+		UNICODE_STRING NtPath;
+		OBJECT_ATTRIBUTES ObjectAttributes;
+		VXLHANDLE LogHandle;
+		NTSTATUS Status;
+		ULONG NumberOfEntries;
+		ULONG Size;
+		ULONG EntryIndex;
+
+		Status = RtlDosPathNameToNtPathName_U_WithStatus(
+			KexTrayLogFiles[FileIndex].Path,
+			&NtPath,
+			NULL,
+			NULL);
+
+		if (!NT_SUCCESS(Status)) {
+			continue;
+		}
+
+		InitializeObjectAttributes(
+			&ObjectAttributes,
+			&NtPath,
+			OBJ_CASE_INSENSITIVE,
+			NULL,
+			NULL);
+
+		Status = VxlOpenLog(
+			&LogHandle,
+			NULL,
+			&ObjectAttributes,
+			GENERIC_READ,
+			FILE_OPEN);
+
+		RtlFreeUnicodeString(&NtPath);
+
+		if (!NT_SUCCESS(Status)) {
+			continue;
+		}
+
+		AnyFile = TRUE;
+		NumberOfEntries = 0;
+		Size = sizeof(NumberOfEntries);
+		Status = VxlQueryInformationLog(
+			LogHandle,
+			LogTotalNumberOfEvents,
+			&NumberOfEntries,
+			&Size);
+
+		StringCchPrintf(
+			Line,
+			ARRAYSIZE(Line),
+			L"\r\n===== %s =====\r\n\u0421\u043e\u0431\u044b\u0442\u0438\u0439: %lu\r\n",
+			KexTrayLogFiles[FileIndex].Path,
+			NT_SUCCESS(Status) ? NumberOfEntries : 0UL);
+
+		KT_LOG_APPEND(Line);
+
+		if (NT_SUCCESS(Status)) {
+			for (EntryIndex = 0; EntryIndex < NumberOfEntries; EntryIndex++) {
+				VXLLOGENTRY Entry;
+				PCWSTR SeverityWord;
+				PCWSTR Component;
+				PCWSTR SourceFile;
+				PCWSTR Function;
+				PCWSTR TextHeader;
+				PCWSTR TextBody;
+				PCWSTR Separator;
+
+				RtlZeroMemory(&Entry, sizeof(Entry));
+
+				Status = VxlReadLog(LogHandle, EntryIndex, &Entry);
+
+				if (!NT_SUCCESS(Status)) {
+					break;
+				}
+
+				switch (Entry.Severity) {
+				case LogSeverityCritical:
+					SeverityWord = L"\u041a\u0440\u0438\u0442\u0438\u0447\u0435\u0441\u043a\u0430\u044f";
+					break;
+				case LogSeverityError:
+					SeverityWord = L"\u041e\u0448\u0438\u0431\u043a\u0430";
+					break;
+				case LogSeverityWarning:
+					SeverityWord = L"\u041f\u0440\u0435\u0434\u0443\u043f\u0440\u0435\u0436\u0434\u0435\u043d\u0438\u0435";
+					break;
+				case LogSeverityInformation:
+					SeverityWord = L"\u0418\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f";
+					break;
+				case LogSeverityDetail:
+					SeverityWord = L"\u0414\u0435\u0442\u0430\u043b\u044c";
+					break;
+				case LogSeverityDebug:
+					SeverityWord = L"\u041e\u0442\u043b\u0430\u0434\u043a\u0430";
+					break;
+				default:
+					SeverityWord = L"?";
+					break;
+				}
+
+				Component = LogHandle->Header->SourceComponents[
+					Entry.SourceComponentIndex % 64];
+				SourceFile = LogHandle->Header->SourceFiles[
+					Entry.SourceFileIndex % 128];
+				Function = LogHandle->Header->SourceFunctions[
+					Entry.SourceFunctionIndex % 256];
+
+				TextHeader = Entry.TextHeader.Buffer != NULL ?
+					Entry.TextHeader.Buffer : L"";
+				TextBody = Entry.Text.Buffer != NULL ?
+					Entry.Text.Buffer : L"";
+				Separator = Entry.Text.Length != 0 ? L" \u2014 " : L"";
+
+				StringCchPrintf(
+					Line,
+					ARRAYSIZE(Line),
+					L"[%04u-%02u-%02u %02u:%02u:%02u] [%s] %s\\%s:%lu (%s): %s%s%s\r\n",
+					Entry.Time.wYear,
+					Entry.Time.wMonth,
+					Entry.Time.wDay,
+					Entry.Time.wHour,
+					Entry.Time.wMinute,
+					Entry.Time.wSecond,
+					SeverityWord,
+					Component,
+					SourceFile,
+					Entry.SourceLine,
+					Function,
+					TextHeader,
+					Separator,
+					TextBody);
+
+				KT_LOG_APPEND(Line);
+			}
+		}
+
+		VxlCloseLog(&LogHandle);
+	}
+
+CopyDone:
+
+	#undef KT_LOG_APPEND
+
+	if (!AnyFile) {
+		LocalFree(Text);
+		MessageBoxW(
+			KexTrayMainWindow,
+			L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0444\u0430\u0439\u043b\u044b \u0436\u0443\u0440\u043d\u0430\u043b\u0430.",
+			L"VxKex \u0426\u0435\u043d\u0442\u0440",
+			MB_OK | MB_ICONWARNING);
+		return;
+	}
+
+	Memory = GlobalAlloc(GMEM_MOVEABLE, (wcslen(Text) + 1) * sizeof(WCHAR));
+
+	if (Memory == NULL) {
+		LocalFree(Text);
+		return;
+	}
+
+	{
+		PWSTR ClipboardText;
+
+		ClipboardText = (PWSTR)GlobalLock(Memory);
+
+		if (ClipboardText == NULL) {
+			GlobalFree(Memory);
+			LocalFree(Text);
+			return;
+		}
+
+		RtlCopyMemory(ClipboardText, Text, (wcslen(Text) + 1) * sizeof(WCHAR));
+		GlobalUnlock(Memory);
+	}
+
+	LocalFree(Text);
+
+	if (!OpenClipboard(KexTrayMainWindow)) {
+		GlobalFree(Memory);
+		return;
+	}
+
+	EmptyClipboard();
+
+	if (SetClipboardData(CF_UNICODETEXT, Memory) == NULL) {
+		GlobalFree(Memory);
+		CloseClipboard();
+		return;
+	}
+
+	CloseClipboard();
+
+	MessageBoxW(
+		KexTrayMainWindow,
+		L"\u0421\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u0435 \u0436\u0443\u0440\u043d\u0430\u043b\u043e\u0432 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440 \u043e\u0431\u043c\u0435\u043d\u0430.\r\n\u0412\u0441\u0442\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u043e\u043c \u0442\u0443\u0434\u0430 \u0434\u043b\u044f \u0440\u0430\u0437\u0431\u043e\u0440\u0430.",
+		L"VxKex \u0426\u0435\u043d\u0442\u0440",
+		MB_OK | MB_ICONINFORMATION);
+}
