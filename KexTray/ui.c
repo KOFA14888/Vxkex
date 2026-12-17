@@ -3155,7 +3155,7 @@ LRESULT CALLBACK KexTrayWindowProc(
 				WindowWidth - SX(46), SY(CAPTION_H));
 
 			if (PtInRect(&ButtonRect, ClientPoint)) {
-				break;
+				return HTCLIENT;
 			}
 
 			SetRect(&ButtonRect,
@@ -3163,7 +3163,7 @@ LRESULT CALLBACK KexTrayWindowProc(
 				WindowWidth, SY(CAPTION_H));
 
 			if (PtInRect(&ButtonRect, ClientPoint)) {
-				break;
+				return HTCLIENT;
 			}
 
 			//
@@ -3174,7 +3174,7 @@ LRESULT CALLBACK KexTrayWindowProc(
 			return HTCAPTION;
 		}
 
-		break;
+		return HTCLIENT;
 	}
 
 	case WM_GETMINMAXINFO:
