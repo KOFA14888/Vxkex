@@ -2675,6 +2675,40 @@ LRESULT CALLBACK KexTrayWindowProc(
 		return 0;
 	}
 
+	case WM_ACTIVATE:
+		if (LOWORD(WParam) != WA_INACTIVE) {
+			WCHAR SelectedPath[MAX_PATH];
+			ULONG Index;
+
+			SelectedPath[0] = L'\0';
+
+			if (KexTraySelectedProgram >= 0 &&
+				(ULONG)KexTraySelectedProgram < KexTrayNumberOfPrograms) {
+				StringCchCopy(
+					SelectedPath,
+					ARRAYSIZE(SelectedPath),
+					KexTrayPrograms[KexTraySelectedProgram].Path);
+			}
+
+			KexTrayQueryVxKexInstall();
+			KexTrayRefreshPrograms();
+			KexTrayRefreshLogs();
+
+			KexTraySelectedProgram = -1;
+
+			if (SelectedPath[0] != L'\0') {
+				for (Index = 0; Index < KexTrayNumberOfPrograms; Index = Index + 1) {
+					if (StringEqual(KexTrayPrograms[Index].Path, SelectedPath)) {
+						KexTraySelectedProgram = (LONG)Index;
+						break;
+					}
+				}
+			}
+
+			KexTrayInvalidate();
+		}
+		return 0;
+
 	case WM_ERASEBKGND:
 		return 1;
 

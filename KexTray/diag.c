@@ -194,6 +194,7 @@ STATIC BOOLEAN KexTrayQueryTestSigning(
 	HANDLE WriteHandle;
 	CHAR Buffer[4096];
 	WCHAR WideBuffer[2048];
+	WCHAR CommandLine[] = L"bcdedit.exe /enum {current}";
 	ULONG BytesRead;
 	ULONG Index;
 	ULONG WideLength;
@@ -221,7 +222,7 @@ STATIC BOOLEAN KexTrayQueryTestSigning(
 
 	if (!CreateProcessW(
 			NULL,
-			L"bcdedit.exe /enum {current}",
+			CommandLine,
 			NULL,
 			NULL,
 			TRUE,
@@ -645,6 +646,8 @@ VOID KexTrayRunDiagnostics(
 	{
 		WCHAR VersionsDir[MAX_PATH];
 		WCHAR PlayerPath[MAX_PATH];
+
+		VersionsDir[0] = L'\0';
 
 		{
 			WCHAR LocalAppData[MAX_PATH];

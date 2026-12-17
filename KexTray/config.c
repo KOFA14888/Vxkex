@@ -234,6 +234,8 @@ VOID KexTrayQueryVxKexInstall(
 	HKEY KeyHandle;
 	ULONG Type;
 	ULONG Size;
+	ULONG Value32;
+	WCHAR Buffer[64];
 
 	KexTrayVxKexInstalled = FALSE;
 	KexTrayVxKexBuild = 0;
@@ -247,39 +249,54 @@ VOID KexTrayQueryVxKexInstall(
 		return;
 	}
 
-	Size = sizeof(KexTrayVxKexBuild);
+	//
+	// KexSetup writes InstalledVersion as REG_DWORD (a packed version
+	// number written with KexSetupRegWriteI32).  Older builds may have
+	// InstalledBuild; very old ones may have a REG_SZ InstalledVersion.
+	//
+
+	Size = sizeof(Value32);
 
 	if (RegQueryValueExW(
 			KeyHandle,
 			L"InstalledBuild",
 			NULL,
 			&Type,
-			(PBYTE)&KexTrayVxKexBuild,
+			(PBYTE)&Value32,
 			&Size) == ERROR_SUCCESS &&
 		Type == REG_DWORD &&
-		KexTrayVxKexBuild != 0) {
+		Value32 != 0) {
+		KexTrayVxKexBuild = Value32;
 		KexTrayVxKexInstalled = TRUE;
 	} else {
-		//
-		// Fall back to the InstalledVersion string value.
-		//
-
-		WCHAR Buffer[64];
-
-		Size = sizeof(Buffer);
-		Buffer[0] = L'\0';
+		Size = sizeof(Value32);
 
 		if (RegQueryValueExW(
 				KeyHandle,
 				L"InstalledVersion",
 				NULL,
 				&Type,
-				(PBYTE)Buffer,
+				(PBYTE)&Value32,
 				&Size) == ERROR_SUCCESS &&
-			Type == REG_SZ &&
-			Buffer[0] != L'\0') {
-			UNREFERENCED_PARAMETER(Buffer);
+			Type == REG_DWORD &&
+			Value32 != 0) {
+			KexTrayVxKexBuild = Value32;
 			KexTrayVxKexInstalled = TRUE;
+		} else {
+			Size = sizeof(Buffer);
+			Buffer[0] = L'\0';
+
+			if (RegQueryValueExW(
+					KeyHandle,
+					L"InstalledVersion",
+					NULL,
+					&Type,
+					(PBYTE)Buffer,
+					&Size) == ERROR_SUCCESS &&
+				Type == REG_SZ &&
+				Buffer[0] != L'\0') {
+				KexTrayVxKexInstalled = TRUE;
+			}
 		}
 	}
 
