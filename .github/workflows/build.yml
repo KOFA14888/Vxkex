@@ -2,7 +2,7 @@ name: Build, Release
 
 on:
   push:
-    branches: [ playground ]
+    branches: [ playground, arena/061be449-vxkex ]
     tags:
       - '*'
   pull_request:
