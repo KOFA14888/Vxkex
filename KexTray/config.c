@@ -309,10 +309,7 @@ STATIC BOOLEAN KexTrayShouldSkipProgram(
 		return TRUE;
 	}
 
-	if (PathIsPrefixW(
-			SharedUserData->NtSystemRoot,
-			ExeFullPathOrBaseName,
-			TRUE)) {
+	if (PathIsPrefixW(ExeFullPathOrBaseName, SharedUserData->NtSystemRoot)) {
 		return TRUE;
 	}
 

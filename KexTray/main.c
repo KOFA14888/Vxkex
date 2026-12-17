@@ -301,7 +301,7 @@ VOID EntryPoint(
 	WindowWidth = DpiScaleX(980);
 	WindowHeight = DpiScaleY(660);
 
-	GetSystemParametersInfo(SPI_GETWORKAREA, 0, &WorkArea, 0);
+	SystemParametersInfoW(SPI_GETWORKAREA, 0, &WorkArea, 0);
 
 	KexTrayMainWindow = CreateWindowExW(
 		0,
