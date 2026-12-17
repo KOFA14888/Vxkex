@@ -978,7 +978,7 @@ VOID KexTrayOpenLogFile(
 	// No file association for .vxl: try VxlView from the VxKex directory.
 	//
 
-	KxCfgGetKexDir(VxKexDir);
+	KxCfgGetKexDir(VxKexDir, ARRAYSIZE(VxKexDir));
 
 	if (SUCCEEDED(PathCchCombine(
 			VxlView,
@@ -1011,7 +1011,7 @@ VOID KexTrayOpenKexDir(
 {
 	WCHAR VxKexDir[MAX_PATH];
 
-	KxCfgGetKexDir(VxKexDir);
+	KxCfgGetKexDir(VxKexDir, ARRAYSIZE(VxKexDir));
 
 	ShellExecuteW(NULL, L"open", VxKexDir, NULL, NULL, SW_SHOWNORMAL);
 }

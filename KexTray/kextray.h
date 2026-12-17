@@ -143,7 +143,7 @@ typedef enum _KEXTRAY_REGION {
 	RegionChkNoChild,
 	RegionChkNoAsh,
 	RegionBtnCheck,
-	RegionBtnCopyReport,
+	RegionBtnCopy,
 	RegionBtnOpenLogDir,
 	RegionBtnToggleLogging,
 	RegionLogRow,

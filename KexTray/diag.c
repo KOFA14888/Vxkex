@@ -812,6 +812,20 @@ AppendDone:
 		return;
 	}
 
+	{
+		PWSTR ClipboardText;
+
+		ClipboardText = (PWSTR)GlobalLock(Memory);
+
+		if (ClipboardText == NULL) {
+			GlobalFree(Memory);
+			return;
+		}
+
+		RtlCopyMemory(ClipboardText, Report, Bytes);
+		GlobalUnlock(Memory);
+	}
+
 	if (!OpenClipboard(KexTrayMainWindow)) {
 		GlobalFree(Memory);
 		return;
