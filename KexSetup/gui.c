@@ -535,16 +535,25 @@ INT_PTR CALLBACK DialogProc(
 				CurrentScene == SCENE_UPDATE_COMPLETE) {
 
 				if (IsDlgButtonChecked(Window, IDS3KEXCFG)) {
-					WCHAR KexCfgFullPath[MAX_PATH];
+					WCHAR CenterFullPath[MAX_PATH];
 
-					// "Open global configuration" checkbox is checked.
+					// "Open global configuration" checkbox is checked. Prefer
+					// VxKex Center (KexTray); fall back to classic KexCfg.
 					StringCchPrintf(
-						KexCfgFullPath,
-						ARRAYSIZE(KexCfgFullPath),
-						L"%s\\KexCfg.exe",
+						CenterFullPath,
+						ARRAYSIZE(CenterFullPath),
+						L"%s\\KexTray.exe",
 						KexDir);
 
-					ShellExecute(Window, L"open", KexCfgFullPath, NULL, NULL, SW_SHOW);
+					if (GetFileAttributes(CenterFullPath) == INVALID_FILE_ATTRIBUTES) {
+						StringCchPrintf(
+							CenterFullPath,
+							ARRAYSIZE(CenterFullPath),
+							L"%s\\KexCfg.exe",
+							KexDir);
+					}
+
+					ShellExecute(Window, L"open", CenterFullPath, NULL, NULL, SW_SHOW);
 				}
 
 				// under these conditions the Next button turns into a Finish button

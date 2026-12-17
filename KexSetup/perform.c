@@ -3,6 +3,11 @@
 #include "kexsetup.h"
 #include <KseGuid.h>
 #include <taskschd.h>
+#include <shlobj.h>
+
+#pragma comment(lib, "ole32.lib")
+#pragma comment(lib, "uuid.lib")
+#pragma comment(lib, "shell32.lib")
 
 HANDLE KexSetupTransactionHandle = NULL;
 BOOLEAN KexSetupOkToCommitTransaction = FALSE;
@@ -328,6 +333,120 @@ VOID KexSetupRemoveKexCfgScheduledTask(
 	}
 }
 
+static VOID KexSetupCreateShortcutToKexTray(
+	PCWSTR LinkDirectory)
+{
+	WCHAR LinkPath[MAX_PATH];
+	WCHAR TargetPath[MAX_PATH];
+	IShellLinkW *ShellLink;
+	IPersistFile *PersistFile;
+	HRESULT Result;
+
+	StringCchCopy(LinkPath, ARRAYSIZE(LinkPath), LinkDirectory);
+	PathCchAppend(LinkPath, ARRAYSIZE(LinkPath), L"VxKex Center.lnk");
+	StringCchPrintf(TargetPath, ARRAYSIZE(TargetPath), L"%s\\KexTray.exe", KexDir);
+
+	Result = CoCreateInstance(
+		&CLSID_ShellLink,
+		NULL,
+		CLSCTX_INPROC_SERVER,
+		&IID_IShellLinkW,
+		(PPVOID) &ShellLink);
+
+	if (FAILED(Result)) {
+		return;
+	}
+
+	ShellLink->lpVtbl->SetPath(ShellLink, TargetPath);
+	ShellLink->lpVtbl->SetWorkingDirectory(ShellLink, KexDir);
+	ShellLink->lpVtbl->SetDescription(ShellLink, L"VxKex Center");
+	ShellLink->lpVtbl->SetIconLocation(ShellLink, TargetPath, 0);
+
+	Result = ShellLink->lpVtbl->QueryInterface(
+		ShellLink,
+		&IID_IPersistFile,
+		(PPVOID) &PersistFile);
+
+	ShellLink->lpVtbl->Release(ShellLink);
+
+	if (FAILED(Result)) {
+		return;
+	}
+
+	PersistFile->lpVtbl->Save(PersistFile, LinkPath, TRUE);
+	PersistFile->lpVtbl->Release(PersistFile);
+}
+
+static VOID KexSetupCreateShortcuts(
+	VOID)
+{
+	WCHAR Directory[MAX_PATH];
+	HRESULT InitResult;
+
+	InitResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+
+	if (FAILED(InitResult) && InitResult != RPC_E_CHANGED_MODE) {
+		return;
+	}
+
+	if (SUCCEEDED(SHGetFolderPathW(
+			NULL,
+			CSIDL_COMMON_STARTMENU | CSIDL_FLAG_CREATE,
+			NULL,
+			SHGFP_TYPE_CURRENT,
+			Directory))) {
+		PathCchAppend(Directory, ARRAYSIZE(Directory), L"Programs");
+		PathCchAppend(Directory, ARRAYSIZE(Directory), L"VxKex");
+		KexSetupCreateDirectory(Directory);
+		KexSetupCreateShortcutToKexTray(Directory);
+	}
+
+	if (SUCCEEDED(SHGetFolderPathW(
+			NULL,
+			CSIDL_COMMON_DESKTOPDIRECTORY | CSIDL_FLAG_CREATE,
+			NULL,
+			SHGFP_TYPE_CURRENT,
+			Directory))) {
+		KexSetupCreateShortcutToKexTray(Directory);
+	}
+
+	if (SUCCEEDED(InitResult)) {
+		CoUninitialize();
+	}
+}
+
+static VOID KexSetupRemoveShortcuts(
+	VOID)
+{
+	WCHAR Directory[MAX_PATH];
+	WCHAR LinkPath[MAX_PATH];
+
+	if (SUCCEEDED(SHGetFolderPathW(
+			NULL,
+			CSIDL_COMMON_STARTMENU | CSIDL_FLAG_CREATE,
+			NULL,
+			SHGFP_TYPE_CURRENT,
+			Directory))) {
+		PathCchAppend(Directory, ARRAYSIZE(Directory), L"Programs");
+		PathCchAppend(Directory, ARRAYSIZE(Directory), L"VxKex");
+		StringCchCopy(LinkPath, ARRAYSIZE(LinkPath), Directory);
+		PathCchAppend(LinkPath, ARRAYSIZE(LinkPath), L"VxKex Center.lnk");
+		DeleteFileW(LinkPath);
+		RemoveDirectoryW(Directory);
+	}
+
+	if (SUCCEEDED(SHGetFolderPathW(
+			NULL,
+			CSIDL_COMMON_DESKTOPDIRECTORY | CSIDL_FLAG_CREATE,
+			NULL,
+			SHGFP_TYPE_CURRENT,
+			Directory))) {
+		StringCchCopy(LinkPath, ARRAYSIZE(LinkPath), Directory);
+		PathCchAppend(LinkPath, ARRAYSIZE(LinkPath), L"VxKex Center.lnk");
+		DeleteFileW(LinkPath);
+	}
+}
+
 VOID KexSetupInstallFiles(
 	VOID)
 {
@@ -603,6 +722,12 @@ VOID KexSetupUninstall(
 			MOVEFILE_DELAY_UNTIL_REBOOT,
 			KexSetupTransactionHandle);
 	}
+
+	//
+	// Remove Start menu and desktop shortcuts.
+	//
+
+	KexSetupRemoveShortcuts();
 
 	//
 	// Delete the rest of KexDir and remove KexDll from system32 and syswow64.
@@ -1134,6 +1259,12 @@ VOID KexSetupInstall(
 	//
 
 	KexSetupAddKexCfgScheduledTask();
+
+	//
+	// Create Start menu and desktop shortcuts for VxKex Center.
+	//
+
+	KexSetupCreateShortcuts();
 }
 
 VOID KexSetupUpgrade(
@@ -1256,6 +1387,12 @@ VOID KexSetupUpgrade(
 	//
 
 	KexSetupWriteUninstallEntry();
+
+	//
+	// Refresh Start menu and desktop shortcuts for VxKex Center.
+	//
+
+	KexSetupCreateShortcuts();
 }
 
 VOID KexSetupPatchExplorerCpiwBypass(
