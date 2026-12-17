@@ -2102,7 +2102,7 @@ STATIC KEXTRAY_REGION KtHitTest(
 				SX(NAV_X + NAV_W),
 				SY(NAV_TOP) + NavIndex * (SY(NAV_H) + SY(4)) + SY(NAV_H));
 
-			if (PtInRect(&Item, &HitPoint)) {
+			if (PtInRect(&Item, HitPoint)) {
 				return (KEXTRAY_REGION)(RegionNavPrograms + NavIndex);
 			}
 		}
@@ -2112,11 +2112,11 @@ STATIC KEXTRAY_REGION KtHitTest(
 
 	switch (KexTrayCurrentPage) {
 	case PagePrograms:
-		if (PtInRect(&Layout.BtnAdd, &HitPoint)) {
+		if (PtInRect(&Layout.BtnAdd, HitPoint)) {
 			return RegionBtnAdd;
 		}
 
-		if (PtInRect(&Layout.BtnRemove, &HitPoint)) {
+		if (PtInRect(&Layout.BtnRemove, HitPoint)) {
 			return RegionBtnRemove;
 		}
 
@@ -2130,44 +2130,44 @@ STATIC KEXTRAY_REGION KtHitTest(
 
 			KtBuildDetail(&Layout.DetailCard, &Detail);
 
-			if (PtInRect(&Detail.SwEnabled, &HitPoint) ||
-				PtInRect(&Detail.RowEnabled, &HitPoint)) {
+			if (PtInRect(&Detail.SwEnabled, HitPoint) ||
+				PtInRect(&Detail.RowEnabled, HitPoint)) {
 				return RegionToggleEnabled;
 			}
 
-			if (PtInRect(&Detail.BtnWinVer, &HitPoint)) {
+			if (PtInRect(&Detail.BtnWinVer, HitPoint)) {
 				return RegionCycleWinVer;
 			}
 
-			if (PtInRect(&Detail.ChkStrong, &HitPoint)) {
+			if (PtInRect(&Detail.ChkStrong, HitPoint)) {
 				return RegionChkStrongSpoof;
 			}
 
-			if (PtInRect(&Detail.ChkNoChild, &HitPoint)) {
+			if (PtInRect(&Detail.ChkNoChild, HitPoint)) {
 				return RegionChkNoChild;
 			}
 
-			if (PtInRect(&Detail.ChkNoAsh, &HitPoint)) {
+			if (PtInRect(&Detail.ChkNoAsh, HitPoint)) {
 				return RegionChkNoAsh;
 			}
 
-			if (PtInRect(&Detail.Preset[0], &HitPoint)) {
+			if (PtInRect(&Detail.Preset[0], HitPoint)) {
 				return RegionBtnPresetBE;
 			}
 
-			if (PtInRect(&Detail.Preset[1], &HitPoint)) {
+			if (PtInRect(&Detail.Preset[1], HitPoint)) {
 				return RegionBtnPresetEAC;
 			}
 
-			if (PtInRect(&Detail.Preset[2], &HitPoint)) {
+			if (PtInRect(&Detail.Preset[2], HitPoint)) {
 				return RegionBtnPresetRoblox;
 			}
 
-			if (PtInRect(&Detail.BtnProps, &HitPoint)) {
+			if (PtInRect(&Detail.BtnProps, HitPoint)) {
 				return RegionBtnProperties;
 			}
 
-			if (PtInRect(&Detail.BtnRun, &HitPoint)) {
+			if (PtInRect(&Detail.BtnRun, HitPoint)) {
 				return RegionBtnRun;
 			}
 		}
@@ -2176,7 +2176,7 @@ STATIC KEXTRAY_REGION KtHitTest(
 		// Program list rows and scrollbar.
 		//
 
-		if (PtInRect(&Layout.ListCard, &HitPoint)) {
+		if (PtInRect(&Layout.ListCard, HitPoint)) {
 			INT InnerTop;
 			INT RelativeY;
 			INT ContentHeight;
@@ -2221,7 +2221,7 @@ STATIC KEXTRAY_REGION KtHitTest(
 					Track.top = Layout.ListCard.top + SY(CARD_PAD);
 					Track.bottom = Layout.ListCard.bottom - SY(CARD_PAD);
 
-					if (PtInRect(&Track, &HitPoint)) {
+					if (PtInRect(&Track, HitPoint)) {
 						return RegionScrollbar;
 					}
 				}
@@ -2231,15 +2231,15 @@ STATIC KEXTRAY_REGION KtHitTest(
 		return RegionNone;
 
 	case PageDiagnostics:
-		if (PtInRect(&Layout.BtnCheck, &HitPoint)) {
+		if (PtInRect(&Layout.BtnCheck, HitPoint)) {
 			return RegionBtnCheck;
 		}
 
-		if (PtInRect(&Layout.BtnCopy, &HitPoint)) {
+		if (PtInRect(&Layout.BtnCopy, HitPoint)) {
 			return RegionBtnCopy;
 		}
 
-		if (PtInRect(&Layout.DiagCard, &HitPoint) &&
+		if (PtInRect(&Layout.DiagCard, HitPoint) &&
 			KexTrayDiagRan &&
 			KexTrayNumberOfDiagResults != 0) {
 			INT InnerTop;
@@ -2273,7 +2273,7 @@ STATIC KEXTRAY_REGION KtHitTest(
 					Track.top = Layout.DiagCard.top + SY(CARD_PAD);
 					Track.bottom = Layout.DiagCard.bottom - SY(CARD_PAD);
 
-					if (PtInRect(&Track, &HitPoint)) {
+					if (PtInRect(&Track, HitPoint)) {
 						return RegionScrollbar;
 					}
 				}
@@ -2283,15 +2283,15 @@ STATIC KEXTRAY_REGION KtHitTest(
 		return RegionNone;
 
 	case PageLogs:
-		if (PtInRect(&Layout.BtnOpenLogDir, &HitPoint)) {
+		if (PtInRect(&Layout.BtnOpenLogDir, HitPoint)) {
 			return RegionBtnOpenLogDir;
 		}
 
-		if (PtInRect(&Layout.BtnToggleLogging, &HitPoint)) {
+		if (PtInRect(&Layout.BtnToggleLogging, HitPoint)) {
 			return RegionBtnToggleLogging;
 		}
 
-		if (PtInRect(&Layout.LogCard, &HitPoint) &&
+		if (PtInRect(&Layout.LogCard, HitPoint) &&
 			KexTrayNumberOfLogFiles != 0) {
 			INT InnerTop;
 			INT RelativeY;
@@ -2337,7 +2337,7 @@ STATIC KEXTRAY_REGION KtHitTest(
 					Track.top = Layout.LogCard.top + SY(CARD_PAD);
 					Track.bottom = Layout.LogCard.bottom - SY(CARD_PAD);
 
-					if (PtInRect(&Track, &HitPoint)) {
+					if (PtInRect(&Track, HitPoint)) {
 						return RegionScrollbar;
 					}
 				}
@@ -2347,19 +2347,19 @@ STATIC KEXTRAY_REGION KtHitTest(
 		return RegionNone;
 
 	default:
-		if (PtInRect(&Layout.ChkAutostart, &HitPoint)) {
+		if (PtInRect(&Layout.ChkAutostart, HitPoint)) {
 			return RegionChkAutostart;
 		}
 
-		if (PtInRect(&Layout.ChkStartMin, &HitPoint)) {
+		if (PtInRect(&Layout.ChkStartMin, HitPoint)) {
 			return RegionChkStartMinimized;
 		}
 
-		if (PtInRect(&Layout.ChkCloseTray, &HitPoint)) {
+		if (PtInRect(&Layout.ChkCloseTray, HitPoint)) {
 			return RegionChkCloseToTray;
 		}
 
-		if (PtInRect(&Layout.BtnOpenKexDir, &HitPoint)) {
+		if (PtInRect(&Layout.BtnOpenKexDir, HitPoint)) {
 			return RegionBtnOpenKexDir;
 		}
 
@@ -2803,7 +2803,7 @@ LRESULT CALLBACK KexTrayWindowProc(
 					Point.x = X;
 					Point.y = Y;
 
-					if (PtInRect(&Bar, &Point)) {
+					if (PtInRect(&Bar, Point)) {
 						ScrollDragging = TRUE;
 						ScrollDragY = Y;
 						ScrollDragStart = *Offset;
@@ -2907,7 +2907,7 @@ LRESULT CALLBACK KexTrayWindowProc(
 		Card = KtCurrentCard();
 		InnerHeight = KtCardInnerHeight(&Card);
 
-		if (Offset == NULL || !PtInRect(&Card, &Point)) {
+		if (Offset == NULL || !PtInRect(&Card, Point)) {
 			return 0;
 		}
 
