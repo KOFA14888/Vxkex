@@ -1,0 +1,129 @@
+LIBRARY KxUser
+EXPORTS
+	;;
+	;; autorot.c
+	;;
+
+	SetDisplayAutoRotationPreferences
+	GetDisplayAutoRotationPreferences
+	GetAutoRotationState
+
+	;;
+	;; blutooth.c
+	;;
+
+	BluetoothGATTAbortReliableWrite
+	BluetoothGATTBeginReliableWrite
+	BluetoothGATTEndReliableWrite
+	BluetoothGATTGetCharacteristics
+	BluetoothGATTGetCharacteristicValue
+	BluetoothGATTGetDescriptors
+	BluetoothGATTGetDescriptorValue
+	BluetoothGATTGetIncludedServices
+	BluetoothGATTGetServices
+	BluetoothGATTRegisterEvent
+	BluetoothGATTSetCharacteristicValue
+	BluetoothGATTSetDescriptorValue
+	BluetoothGATTUnregisterEvent
+
+	;;
+	;; misc.c
+	;;
+
+	CreateWindowInBand
+	GetWindowBand
+	GetProcessUIContextInformation @2521 NONAME
+	GetCurrentInputMessageSource
+	IsImmersiveProcess
+	IsWindowArranged
+
+	;;
+	;; msgbox.c
+	;;
+
+	MessageBoxA = Ext_MessageBoxA
+
+	;;
+	;; pointer.c
+	;;
+
+	GetPointerDevices
+	GetPointerDevice
+	GetPointerType
+	GetPointerInfo
+	GetPointerTouchInfo
+	GetPointerTouchInfoHistory
+	GetPointerFrameTouchInfo
+	GetPointerFrameTouchInfoHistory
+	GetPointerPenInfo
+	GetPointerPenInfoHistory
+	SkipPointerFrameMessages
+	GetPointerDeviceRects
+	EnableMouseInPointer
+	RegisterPointerDeviceNotifications
+	GetWindowFeedbackSetting
+	SetWindowFeedbackSetting
+	IsMouseInPointerEnabled
+	EnableMouseInPointer
+	InitializeTouchInjection
+	InjectTouchInput
+
+	;;
+	;; pwrnotfy.c
+	;;
+
+	RegisterSuspendResumeNotification
+	UnregisterSuspendResumeNotification
+
+	;;
+	;; scaling.c
+	;;
+
+	GetDpiForSystem
+	GetDpiForWindow
+	GetDpiForMonitor
+	GetScaleFactorForMonitor
+	GetProcessDpiAwareness
+	GetProcessDpiAwarenessInternal
+	GetDpiAwarenessContextForProcess
+	SetProcessDpiAwareness
+	GetThreadDpiAwarenessContext
+	SetThreadDpiAwarenessContext
+	SetProcessDpiAwarenessContext
+	SetProcessDpiAwarenessInternal
+	AdjustWindowRectExForDpi
+	GetAwarenessFromDpiAwarenessContext
+	GetWindowDpiAwarenessContext
+	AreDpiAwarenessContextsEqual
+	IsValidDpiAwarenessContext
+	LogicalToPhysicalPointForPerMonitorDPI
+	PhysicalToLogicalPointForPerMonitorDPI
+	EnableNonClientDpiScaling
+	GetDpiForShellUIComponent
+	GetWindowDpiHostingBehavior
+	GetThreadDpiHostingBehavior
+	SetThreadDpiHostingBehavior
+
+	;;
+	;; sysmetrc.c
+	;;
+
+	GetSystemMetricsForDpi
+	SystemParametersInfoForDpi
+
+	;;
+	;; timer.c
+	;;
+
+	SetCoalescableTimer
+
+	;;
+	;; winmsg.c
+	;;
+
+	GetMessageA			= Ext_GetMessageA
+	GetMessageW			= Ext_GetMessageW
+	PeekMessageA		= Ext_PeekMessageA
+	PeekMessageW		= Ext_PeekMessageW
+	DefWindowProcA		= Ext_DefWindowProcA
+	DefWindowProcW		= Ext_DefWindowProcW

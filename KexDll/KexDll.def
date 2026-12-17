@@ -1,0 +1,155 @@
+LIBRARY "KexDll.dll"
+EXPORTS
+	KexDataInitialize
+	KexInitializePropagation
+	KexDllProtectedFunctionExceptionFilter
+	KexIsWindowsDll
+	KexIsVxKexExtendedDll
+	KexIsRewriteExemptedDll
+	KexShouldRewriteDynamicImportsOfDll
+
+	KexRtlPathFindFileName
+	KexRtlPathRemoveExtension
+	KexRtlPathReplaceIllegalCharacters
+	KexRtlGetProcessImageBaseName
+	KexRtlQueryKeyValueData
+	KexRtlQueryKeyMultipleValueData
+	KexRtlUnicodeStringEndsWith
+	KexRtlAdvanceUnicodeString
+	KexRtlRetreatUnicodeString
+	KexRtlSetUnicodeStringBufferEnd
+	KexRtlShiftUnicodeString
+	KexRtlWriteProcessMemory
+	KexRtlCreateDirectoryRecursive
+	KexRtlNtStatusToString
+	KexRtlSectionTableFromRva
+	KexRtlSectionTableFromName
+	KexRtlNullTerminateUnicodeString
+	KexRtlUnicodeStringContainsEmbeddedNull
+	KexRtlCreateUntrustedDirectoryObject
+	KexRtlGenerateRandomData
+	KexRtlDecryptMemory
+	KexRtlEncryptMemory
+	KexRtlRemoveUnicodeStringSlice
+	KexRtlRemoveUnicodeSubstring
+	KexRtlRemoteProcessBitness
+
+	SmpCreateStringMapper
+	SmpDeleteStringMapper
+	SmpInsertEntryStringMapper
+	SmpLookupEntryStringMapper
+	SmpRemoveEntryStringMapper
+	SmpApplyStringMapper
+	SmpInsertMultipleEntriesStringMapper
+	SmpLookupMultipleEntriesStringMapper
+	SmpBatchApplyStringMapper
+
+	MlsInitialize
+	MlsCleanup
+	MlsGetCurrentLangId
+	MlsSetCurrentLangId
+	MlsMapString
+
+	RtlWaitOnAddress
+	RtlWakeAddressSingle
+	RtlWakeAddressAll
+	RtlWow64GetProcessMachines
+	RtlWow64IsWowGuestMachineSupported
+	RtlSetBit
+	RtlClearBit
+	RtlQueryPackageIdentity
+	RtlQueryPackageIdentityEx
+	RtlCheckPortableOperatingSystem
+	RtlUnsubscribeWnfStateChangeNotification
+	RtlQueryWnfStateData
+	RtlPublishWnfStateData
+	RtlSubscribeWnfStateChangeNotification
+	RtlAddGrowableFunctionTable
+	RtlDeleteGrowableFunctionTable
+	RtlGetDeviceFamilyInfoEnum
+	RtlUnsubscribeWnfNotificationWaitForCompletion
+	RtlGetPersistedStateLocation
+	RtlFindUnicodeSubstring
+	RtlCanonicalizeDomainName
+	RtlGetSystemTimePrecise
+	RtlIsZeroMemory
+	RtlIsProcessorFeaturePresent
+
+	EtwEventSetInformation				= Ext_EtwEventSetInformation
+
+	KexLdrGetSystemDllBase
+	KexLdrGetRemoteSystemDllBase
+	KexLdrGetNativeSystemDllBase
+	KexLdrMiniGetProcedureAddress
+	KexLdrFindImageEntryPoint
+	KexLdrGetDllFullName
+	KexLdrGetDllFullNameFromAddress
+	KexLdrGetImageImportSection
+
+	KexLdrLoadDll
+	KexLdrGetDllHandle
+	KexLdrGetDllHandleEx
+	KexLdrGetProcedureAddress
+	KexLdrGetProcedureAddressEx
+
+	KexLdrResolveDelayLoadedAPI
+
+	ApiSetQueryApiSetPresence
+
+	KexHkInstallBasicHook
+	KexHkRemoveBasicHook
+
+	KexMessageBox
+	KexMessageBoxF
+	KexRewriteDllPath
+	KexPatchCpiwSubsystemVersionCheck
+
+	AshExeBaseNameIs
+	AshModuleBaseNameIs
+	AshModuleIsWindowsModule
+	AshModuleIsDynamicRewriteExemptedModule
+
+	VxlOpenLog
+	VxlCloseLog
+	VxlQueryInformationLog
+	VxlWriteLogEx
+	VxlReadLog
+	VxlReadMultipleEntriesLog
+	VxlSeverityToText
+
+	NtCompareObjects
+	NtWaitForAlertByThreadId
+	NtAlertThreadByThreadId
+	NtSetInformationVirtualMemory
+
+	Ext_NtQueryInformationThread
+	Ext_NtSetInformationThread
+	Ext_NtQueryInformationProcess
+	Ext_NtNotifyChangeKey
+	Ext_NtNotifyChangeMultipleKeys
+	Ext_NtCreateSection
+	Ext_NtAssignProcessToJobObject
+	Ext_NtWriteFile
+	Ext_NtSetInformationFile
+
+	Ext_RtlInitializeCriticalSection
+	Ext_RtlInitializeCriticalSectionAndSpinCount
+	Ext_RtlInitializeCriticalSectionEx
+
+	KexNtQuerySystemTime
+	KexNtCreateUserProcess
+	KexNtProtectVirtualMemory
+	KexNtAllocateVirtualMemory
+	KexNtQueryVirtualMemory
+	KexNtFreeVirtualMemory
+	KexNtOpenKeyEx
+	KexNtQueryObject
+	KexNtOpenFile
+	KexNtWriteFile
+	KexNtRaiseHardError
+	KexNtQueryInformationThread
+	KexNtSetInformationThread
+	KexNtNotifyChangeKey
+	KexNtNotifyChangeMultipleKeys
+	KexNtCreateSection
+	KexNtAssignProcessToJobObject
