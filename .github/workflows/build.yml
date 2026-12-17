@@ -148,9 +148,14 @@ jobs:
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft SDKs\Windows\v7.1\Bin\SetEnv.cmd" /x64 2>nul
-          msbuild "VxKex.sln" /p:Configuration=${{ matrix.configuration }} /p:Platform=x64 /m
+          msbuild "VxKex.sln" /p:Configuration=${{ matrix.configuration }} /p:Platform=x64 /m /flp:logfile=msbuild_x64.log;verbosity=minimal
 
           if errorlevel 1 (
+            echo ::group::MSBuild x64 errors
+            findstr /R /N /C:" error " /C:": error" msbuild_x64.log > errors_x64.txt 2>nul
+            for /f "usebackq delims=" %%L in ("errors_x64.txt") do @echo ::error::%%L
+            findstr /R /N /C:" error " /C:": error" msbuild_x64.log
+            echo ::endgroup::
             echo Failed to build x64 ${{ matrix.configuration }} configuration
             exit /b 1
           )
@@ -161,9 +166,14 @@ jobs:
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft SDKs\Windows\v7.1\Bin\SetEnv.cmd" /x86 2>nul
-          msbuild "VxKex.sln" /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /m
+          msbuild "VxKex.sln" /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /m /flp:logfile=msbuild_win32.log;verbosity=minimal
 
           if errorlevel 1 (
+            echo ::group::MSBuild Win32 errors
+            findstr /R /N /C:" error " /C:": error" msbuild_win32.log > errors_win32.txt 2>nul
+            for /f "usebackq delims=" %%L in ("errors_win32.txt") do @echo ::error::%%L
+            findstr /R /N /C:" error " /C:": error" msbuild_win32.log
+            echo ::endgroup::
             echo Failed to build Win32 ${{ matrix.configuration }} configuration
             exit /b 1
           )
