@@ -108,6 +108,68 @@ Windows 7 с 15 января 2025 года, а защитник Hyperion, по �
 запускать из официального лаунчера/Steam. Ядро VxKex уже реализует
 WinVerifyTrust-спуф (помогает DRM и некоторым античитам).
 
+## Игры и Unity: что работает, а что нет
+
+### Почему игра не запускается «просто так»
+
+Windows загружает модуль целиком: если exe (или его `UnityPlayer.dll`,
+`GameAssembly.dll`, `*_Data\Plugins\*.dll`) импортирует **хотя бы одну**
+функцию, которой нет в Windows 7, модуль не грузится — и вы получаете
+«точка входа не найдена» либо молчаливый отказ старта. Именно поэтому
+VxKex не «патчит систему», а подменяет импорт: приложение получает
+`KxBase`/`KxUser` вместо `kernel32`/`user32`, а те реализуют недостающее.
+
+### Что уже закрыто (user-mode шимы)
+
+| api-set | Что реализовано |
+|---|---|
+| `api-ms-win-core-synch-l1-2-0` | `WaitOnAddress`, `WakeByAddressSingle/All`, **`InitializeSynchronizationBarrier`, `EnterSynchronizationBarrier`, `DeleteSynchronizationBarrier`** (реализованы на событиях) |
+| `api-ms-win-core-memory` | `VirtualAlloc2`, `MapViewOfFile3`, `CreateFileMappingFromApp`, **`CreateFileMapping2`** |
+| `api-ms-win-core-processthreads` | `SetThreadDescription`, `GetThreadDescription`, `GetCurrentThreadStackLimits`, `SetThreadInformation` |
+| `api-ms-win-core-timezone` / время | `GetSystemTimePreciseAsFileTime`, **`GetSystemTimeAdjustmentPrecise`**, `QueryInterruptTime(Precise)` |
+| `api-ms-win-core-path` | весь набор `PathCch*` |
+| `api-ms-win-core-file` | `CreateFile2`, `CopyFile2`, `GetTempPath2*`, `GetOverlappedResultEx` |
+| `api-ms-win-shcore-scaling` / user32 DPI | `GetDpiForWindow`, `GetDpiForSystem`, **`GetSystemDpiForProcess`**, `SetProcessDpiAwarenessContext`, `AdjustWindowRectExForDpi`, `SystemParametersInfoForDpi` |
+| user32 pointer input | `GetPointerInfo*`, `GetPointerTouchInfo*`, **`GetPointerFrameInfo*`, `GetPointerFramePenInfo*`**, `RegisterPointerInputTarget`, `CreateSyntheticPointerDevice` (на Win7 честно возвращают `ERROR_NOT_SUPPORTED`, но модуль грузится и падает на обычный mouse/touch-путь) |
+
+Импорты из `kernel32`, `kernelbase`, `user32`, `ntdll` и api-set DLL
+переадресуются автоматически (`KexDll/redirects.h`), дополнительных
+настроек для этого не нужно.
+
+### Unity
+
+Unity 5.6–2020.3 на Windows 7 обычно работают, если выполнены три условия:
+
+1. Установлен **Universal C Runtime** (`KB2999226`) — без него любой
+   Unity-билд падает на `api-ms-win-crt-*`. Проверяется на странице
+   «Диагностика» в KexTray.
+2. Установлен **`KB2670838`** (Platform Update) — оттуда берутся
+   `d3d11.dll`/`dxgi.dll` версий 11.1.
+3. VxKex включён **и для exe, и для `UnityPlayer.dll`** (или для всей
+   папки игры), версия — Windows 10.
+
+Unity 2021+ и Unity 6 требуют Windows 10 по-настоящему: им нужны
+DirectX 12 / DXGI 1.6 / WDDM 2.x, которых в ядре Windows 7 нет.
+Шимы user-mode этого не исправляют — это предел платформы.
+
+### Чего сделать нельзя: «заменить системные DLL на виндовые 10»
+
+Такое предложение выглядит логично, но не работает в принципе:
+
+* `ntdll.dll` — это контракт с **ядром**: таблица системных вызовов,
+  структуры `PEB`/`TEB`, куча, загрузчик. Win10-ядро и Win7-ядро имеют
+  разные номера и семантику вызовов; Win10-`ntdll` на Win7 просто
+  не загрузится (а если бы загрузился — система не стартует).
+* `kernel32`/`kernelbase`/`user32` Win10 опираются на Win10-`ntdll`,
+  `win32u.dll`, `gdi32full`, DWM-композицию и WDDM 2.x. Подмена любого
+  из них = «синий экран» на загрузке, а не совместимость.
+* Code Integrity проверяет подпись системных файлов; изменённый
+  `System32` = отказ загрузки и невозможность обновиться.
+
+Поэтому VxKex работает ровно наоборот: **не трогает систему**, а
+подменяет импорты внутри процесса игры. Это безопасно, обратимо
+(«Удалить VxKex для файла») и не ломает загрузку Windows.
+
 ## Требования
 
 * Windows 7 SP1 (x86 или x64).
