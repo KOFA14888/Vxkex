@@ -391,6 +391,59 @@ VOID KexTrayRunDiagnostics(
 	}
 
 	//
+	// 1b. Host operating system. VxKex is a Windows 7 compatibility layer: on
+	// Windows 8 and later the APIs it provides already exist, and its shims can
+	// interfere with programs (the Roblox installer is a known example).
+	//
+
+	{
+		typedef LONG (NTAPI *PFN_RTL_GET_VERSION)(POSVERSIONINFOW);
+
+		PFN_RTL_GET_VERSION RtlGetVersionFunction;
+		OSVERSIONINFOW VersionInfo;
+
+		RtlGetVersionFunction = (PFN_RTL_GET_VERSION) GetProcAddress(
+			GetModuleHandleW(L"ntdll.dll"),
+			"RtlGetVersion");
+
+		VersionInfo.dwOSVersionInfoSize = sizeof(VersionInfo);
+
+		if (RtlGetVersionFunction != NULL &&
+			RtlGetVersionFunction(&VersionInfo) == 0 &&
+			(VersionInfo.dwMajorVersion > 6 ||
+			 (VersionInfo.dwMajorVersion == 6 && VersionInfo.dwMinorVersion >= 2))) {
+			StringCchPrintf(
+				Buffer,
+				ARRAYSIZE(Buffer),
+				L"Windows %lu.%lu, build %lu",
+				VersionInfo.dwMajorVersion,
+				VersionInfo.dwMinorVersion,
+				VersionInfo.dwBuildNumber);
+
+			KexTrayAddDiagResult(
+				DiagWarn,
+				L"VxKex \u043d\u0435 \u043d\u0443\u0436\u0435\u043d \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u0435",
+				L"VxKex \u0441\u043e\u0437\u0434\u0430\u043d \u0434\u043b\u044f Windows 7: \u0437\u0434\u0435\u0441\u044c \u0432\u0441\u0435 \u043d\u0443\u0436\u043d\u044b\u0435 API \u0443\u0436\u0435 \u0435\u0441\u0442\u044c. \u0412\u043a\u043b\u044e\u0447\u0451\u043d\u043d\u044b\u0439 VxKex \u043c\u043e\u0436\u0435\u0442 \u043b\u043e\u043c\u0430\u0442\u044c" 
+				L"\u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u044b (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440, \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0449\u0438\u043a Roblox) \u2014 \u043e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e \u0434\u043b\u044f \u0432\u0441\u0435\u0445 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c \u0438 \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0439\u0442\u0435 \u0438\u0445 \u043a\u0430\u043a" 
+				L"\u043e\u0431\u044b\u0447\u043d\u043e.");
+		} else if (RtlGetVersionFunction != NULL &&
+			RtlGetVersionFunction(&VersionInfo) == 0) {
+			StringCchPrintf(
+				Buffer,
+				ARRAYSIZE(Buffer),
+				L"Windows %lu.%lu, build %lu",
+				VersionInfo.dwMajorVersion,
+				VersionInfo.dwMinorVersion,
+				VersionInfo.dwBuildNumber);
+
+			KexTrayAddDiagResult(
+				DiagOk,
+				L"\u0412\u0435\u0440\u0441\u0438\u044f Windows",
+				Buffer);
+		}
+	}
+
+	//
 	// 2. KB2533623 (AddDllDirectory and dynamic load fixes).
 	//
 
@@ -676,10 +729,11 @@ VOID KexTrayRunDiagnostics(
 				L"RobloxPlayerBeta.exe"))) {
 			if (FileExists(PlayerPath)) {
 				KexTrayAddDiagResult(
-					DiagInfo,
-					L"Roblox \u043d\u0430\u0439\u0434\u0435\u043d",
-					L"\u041a\u043b\u0438\u0435\u043d\u0442 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d. Hyperion \u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043a\u043b\u043e\u043d\u044f\u0442\u044c "
-					L"VxKex \u2014 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430 Roblox \u044d\u043a\u0441\u043f\u0435\u0440\u0438\u043c\u0435\u043d\u0442\u0430\u043b\u044c\u043d\u0430\u044f.");
+					DiagWarn,
+					L"Roblox \u043d\u0430 Windows 7 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442",
+					L"\u041a\u043b\u0438\u0435\u043d\u0442 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d, \u043d\u043e \u0441 15.01.2025 Roblox \u0442\u0440\u0435\u0431\u0443\u0435\u0442 Windows 10: Hyperion \u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442 \u0437\u0430\u043f\u0443\u0441\u043a, \u0430" 
+					L"\u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0449\u0438\u043a \u043f\u0430\u0434\u0430\u0435\u0442 \u0441 \u00abCritical Error\u00bb. \u0428\u0438\u043c\u0430\u043c\u0438 \u044d\u0442\u043e \u043d\u0435 \u043b\u0435\u0447\u0438\u0442\u0441\u044f. \u041d\u0430 Windows 10/11 VxKex \u0434\u043b\u044f Roblox" 
+					L"\u043d\u0435 \u043d\u0443\u0436\u0435\u043d \u2014 \u043e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e \u0434\u043b\u044f RobloxPlayerBeta.exe \u0438 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0449\u0438\u043a\u0430.");
 			} else {
 				KexTrayAddDiagResult(
 					DiagInfo,
