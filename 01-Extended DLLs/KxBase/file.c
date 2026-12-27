@@ -412,3 +412,35 @@ KXBASEAPI BOOL WINAPI Ext_GetFileInformationByHandleEx(
 			BufferCb);
 	}
 }
+
+//
+// api-ms-win-core-memory-l1-1-3. The extended parameters describe NUMA
+// placement and placeholder requirements, which Windows 7 cannot express, so
+// they are validated and then ignored.
+//
+KXBASEAPI HANDLE WINAPI CreateFileMapping2(
+	IN		HANDLE					File,
+	IN		PSECURITY_ATTRIBUTES	SecurityAttributes OPTIONAL,
+	IN		ULONG					DesiredAccess,
+	IN		ULONG					PageProtection,
+	IN		ULONG					AllocationAttributes,
+	IN		ULONGLONG				MaximumSize,
+	IN		PCWSTR					Name OPTIONAL,
+	IN		PVOID					ExtendedParameters OPTIONAL,
+	IN		ULONG					ExtendedParameterCount)
+{
+	UNREFERENCED_PARAMETER(DesiredAccess);
+
+	if (ExtendedParameterCount != 0 && ExtendedParameters == NULL) {
+		RtlSetLastWin32Error(ERROR_INVALID_PARAMETER);
+		return NULL;
+	}
+
+	return CreateFileMappingW(
+		File,
+		SecurityAttributes,
+		PageProtection | AllocationAttributes,
+		(ULONG) (MaximumSize >> 32),
+		(ULONG) (MaximumSize & 0xFFFFFFFF),
+		Name);
+}

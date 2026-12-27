@@ -290,3 +290,114 @@ KXUSERAPI BOOL WINAPI InjectTouchInput(
 	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
 	return FALSE;
 }
+
+//
+// Windows 8 and later pointer frame APIs. Windows 7 has no unified pointer
+// input stack, so there is no frame information to return. These exist so that
+// modules which import them (many games and game engines do) can load at all
+// and fall back to the mouse and touch code paths.
+//
+
+KXUSERAPI BOOL WINAPI GetPointerFrameInfo(
+	IN		DWORD	PointerId,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PointerInfo)
+{
+	UNREFERENCED_PARAMETER(PointerId);
+	UNREFERENCED_PARAMETER(PointerCount);
+	UNREFERENCED_PARAMETER(PointerInfo);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI BOOL WINAPI GetPointerFrameInfoHistory(
+	IN		DWORD	PointerId,
+	IN OUT	DWORD	EntriesCount,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PointerInfo)
+{
+	UNREFERENCED_PARAMETER(PointerId);
+	UNREFERENCED_PARAMETER(EntriesCount);
+	UNREFERENCED_PARAMETER(PointerCount);
+	UNREFERENCED_PARAMETER(PointerInfo);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI BOOL WINAPI GetPointerFramePenInfo(
+	IN		DWORD	PointerId,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PenInfo)
+{
+	UNREFERENCED_PARAMETER(PointerId);
+	UNREFERENCED_PARAMETER(PointerCount);
+	UNREFERENCED_PARAMETER(PenInfo);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI BOOL WINAPI GetPointerFramePenInfoHistory(
+	IN		DWORD	PointerId,
+	IN OUT	DWORD	EntriesCount,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PenInfo)
+{
+	UNREFERENCED_PARAMETER(PointerId);
+	UNREFERENCED_PARAMETER(EntriesCount);
+	UNREFERENCED_PARAMETER(PointerCount);
+	UNREFERENCED_PARAMETER(PenInfo);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI BOOL WINAPI RegisterPointerInputTarget(
+	IN	HWND		Window,
+	IN	ULONG		PointerType)
+{
+	UNREFERENCED_PARAMETER(Window);
+	UNREFERENCED_PARAMETER(PointerType);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI BOOL WINAPI UnregisterPointerInputTarget(
+	IN	HWND		Window,
+	IN	ULONG		PointerType)
+{
+	UNREFERENCED_PARAMETER(Window);
+	UNREFERENCED_PARAMETER(PointerType);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+KXUSERAPI HANDLE WINAPI CreateSyntheticPointerDevice(
+	IN	ULONG		PointerType,
+	IN	ULONG		MaxCount,
+	IN	ULONG		Mode)
+{
+	UNREFERENCED_PARAMETER(PointerType);
+	UNREFERENCED_PARAMETER(MaxCount);
+	UNREFERENCED_PARAMETER(Mode);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return NULL;
+}
+
+KXUSERAPI BOOL WINAPI InjectSyntheticPointerInput(
+	IN	HANDLE		Device,
+	IN	PCVOID		PointerInfo,
+	IN	ULONG		Count)
+{
+	UNREFERENCED_PARAMETER(Device);
+	UNREFERENCED_PARAMETER(PointerInfo);
+	UNREFERENCED_PARAMETER(Count);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}

@@ -280,3 +280,15 @@ KXUSERAPI DPI_HOSTING_BEHAVIOR WINAPI SetThreadDpiHostingBehavior(
 
 	return DPI_HOSTING_BEHAVIOR_DEFAULT;
 }
+
+//
+// Windows 10 1607 addition. Windows 7 is always system-DPI aware, so the value
+// for a process is the same as the system DPI.
+//
+KXUSERAPI UINT WINAPI GetSystemDpiForProcess(
+	IN	HANDLE	ProcessHandle)
+{
+	UNREFERENCED_PARAMETER(ProcessHandle);
+
+	return GetDpiForSystem();
+}

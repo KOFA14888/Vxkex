@@ -47,6 +47,7 @@ EXPORTS
 
 	;; file.c
 	CreateFile2
+	CreateFileMapping2
 	GetTempPath2A
 	GetTempPath2W
 	CopyFile2
@@ -123,6 +124,9 @@ EXPORTS
 
 	;; synch.c
 	WaitOnAddress
+	InitializeSynchronizationBarrier
+	EnterSynchronizationBarrier
+	DeleteSynchronizationBarrier
 	WakeByAddressSingle					= KexDll.RtlWakeAddressSingle
 	WakeByAddressAll					= KexDll.RtlWakeAddressAll
 
@@ -141,6 +145,7 @@ EXPORTS
 
 	;; time.c
 	GetSystemTimePreciseAsFileTime
+	GetSystemTimeAdjustmentPrecise
 	QueryUnbiasedInterruptTimePrecise
 	QueryInterruptTime
 	QueryInterruptTimePrecise

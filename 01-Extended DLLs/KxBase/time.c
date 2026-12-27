@@ -299,3 +299,33 @@ Cleanup:
 	SafeClose(TimeZoneKey);
 	return Win32Error;
 }
+
+//
+// Windows 10 1809 addition. Windows 7 only has the DWORD-based variant, whose
+// granularity is sufficient in practice.
+//
+KXBASEAPI BOOL WINAPI GetSystemTimeAdjustmentPrecise(
+	OUT	PULONGLONG	TimeAdjustment,
+	OUT	PULONGLONG	TimeIncrement,
+	OUT	PBOOL		TimeAdjustmentDisabled)
+{
+	DWORD Adjustment;
+	DWORD Increment;
+	BOOL Disabled;
+
+	if (TimeAdjustment == NULL || TimeIncrement == NULL ||
+		TimeAdjustmentDisabled == NULL) {
+		RtlSetLastWin32Error(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	if (!GetSystemTimeAdjustment(&Adjustment, &Increment, &Disabled)) {
+		return FALSE;
+	}
+
+	*TimeAdjustment = Adjustment;
+	*TimeIncrement = Increment;
+	*TimeAdjustmentDisabled = Disabled;
+
+	return TRUE;
+}

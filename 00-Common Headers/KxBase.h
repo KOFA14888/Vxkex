@@ -755,6 +755,17 @@ KXBASEAPI ULONG WINAPI GetTempPath2A(
 KXBASEAPI ULONG WINAPI GetTempPath2W(
 	IN	ULONG	BufferCch,
 	OUT	PWSTR	Buffer);
+KXBASEAPI HANDLE WINAPI CreateFileMapping2(
+	IN		HANDLE				File,
+	IN		PSECURITY_ATTRIBUTES	SecurityAttributes OPTIONAL,
+	IN		ULONG				DesiredAccess,
+	IN		ULONG				PageProtection,
+	IN		ULONG				AllocationAttributes,
+	IN		ULONGLONG			MaximumSize,
+	IN		PCWSTR				Name OPTIONAL,
+	IN		PVOID				ExtendedParameters OPTIONAL,
+	IN		ULONG				ExtendedParameterCount);
+
 
 KXBASEAPI HRESULT WINAPI CopyFile2(
 	IN	PCWSTR							ExistingFileName,
@@ -767,6 +778,11 @@ KXBASEAPI HRESULT WINAPI CopyFile2(
 
 KXBASEAPI VOID WINAPI GetSystemTimePreciseAsFileTime(
 	OUT	PFILETIME	SystemTimeAsFileTime);
+
+KXBASEAPI BOOL WINAPI GetSystemTimeAdjustmentPrecise(
+	OUT	PULONGLONG	TimeAdjustment,
+	OUT	PULONGLONG	TimeIncrement,
+	OUT	PBOOL		TimeAdjustmentDisabled);
 
 //
 // synch.c
@@ -783,6 +799,38 @@ KXBASEAPI VOID WINAPI WakeByAddressSingle(
 
 KXBASEAPI VOID WINAPI WakeByAddressAll(
 	IN	PVOID			Address);
+
+//
+// api-ms-win-core-synch-l1-2-0. Windows 7 has no synchronization barriers, so
+// these are implemented on top of events (see synch.c).
+//
+
+#if !defined(KEX_SYNCHRONIZATION_BARRIER_DEFINED)
+#define KEX_SYNCHRONIZATION_BARRIER_DEFINED
+
+typedef struct _SYNCHRONIZATION_BARRIER {
+	ULONG_PTR	Reserved[4];
+} SYNCHRONIZATION_BARRIER, *PSYNCHRONIZATION_BARRIER, *LPSYNCHRONIZATION_BARRIER;
+
+typedef enum _SYNCHRONIZATION_BARRIER_FLAGS {
+	SYNCHRONIZATION_BARRIER_FLAGS_BLOCK_ONLY	= 0x00000001,
+	SYNCHRONIZATION_BARRIER_FLAGS_SPIN_ONLY		= 0x00000002,
+	SYNCHRONIZATION_BARRIER_FLAGS_NO_DELETE		= 0x00000004
+} SYNCHRONIZATION_BARRIER_FLAGS;
+
+#endif // KEX_SYNCHRONIZATION_BARRIER_DEFINED
+
+KXBASEAPI BOOL WINAPI InitializeSynchronizationBarrier(
+	IN OUT	LPSYNCHRONIZATION_BARRIER	Barrier,
+	IN		LONG						ThreadCount,
+	IN		LONG						SpinCount);
+
+KXBASEAPI BOOL WINAPI EnterSynchronizationBarrier(
+	IN OUT	LPSYNCHRONIZATION_BARRIER	Barrier,
+	IN		ULONG						Flags);
+
+KXBASEAPI BOOL WINAPI DeleteSynchronizationBarrier(
+	IN OUT	LPSYNCHRONIZATION_BARRIER	Barrier);
 
 //
 // wow64.c

@@ -57,6 +57,14 @@ EXPORTS
 	GetPointerFrameTouchInfoHistory
 	GetPointerPenInfo
 	GetPointerPenInfoHistory
+	GetPointerFrameInfo
+	GetPointerFrameInfoHistory
+	GetPointerFramePenInfo
+	GetPointerFramePenInfoHistory
+	RegisterPointerInputTarget
+	UnregisterPointerInputTarget
+	CreateSyntheticPointerDevice
+	InjectSyntheticPointerInput
 	SkipPointerFrameMessages
 	GetPointerDeviceRects
 	EnableMouseInPointer
@@ -81,6 +89,7 @@ EXPORTS
 
 	GetDpiForSystem
 	GetDpiForWindow
+	GetSystemDpiForProcess
 	GetDpiForMonitor
 	GetScaleFactorForMonitor
 	GetProcessDpiAwareness

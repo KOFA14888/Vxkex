@@ -298,6 +298,46 @@ KXUSERAPI BOOL WINAPI GetPointerFrameTouchInfoHistory(
 	IN OUT	LPDWORD PointerCount,
 	OUT		LPVOID	TouchInfo);
 
+KXUSERAPI BOOL WINAPI GetPointerFrameInfo(
+	IN		DWORD	PointerId,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PointerInfo);
+
+KXUSERAPI BOOL WINAPI GetPointerFrameInfoHistory(
+	IN		DWORD	PointerId,
+	IN OUT	DWORD	EntriesCount,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PointerInfo);
+
+KXUSERAPI BOOL WINAPI GetPointerFramePenInfo(
+	IN		DWORD	PointerId,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PenInfo);
+
+KXUSERAPI BOOL WINAPI GetPointerFramePenInfoHistory(
+	IN		DWORD	PointerId,
+	IN OUT	DWORD	EntriesCount,
+	IN OUT	LPDWORD PointerCount,
+	OUT		LPVOID	PenInfo);
+
+KXUSERAPI BOOL WINAPI RegisterPointerInputTarget(
+	IN	HWND		Window,
+	IN	ULONG		PointerType);
+
+KXUSERAPI BOOL WINAPI UnregisterPointerInputTarget(
+	IN	HWND		Window,
+	IN	ULONG		PointerType);
+
+KXUSERAPI HANDLE WINAPI CreateSyntheticPointerDevice(
+	IN	ULONG		PointerType,
+	IN	ULONG		MaxCount,
+	IN	ULONG		Mode);
+
+KXUSERAPI BOOL WINAPI InjectSyntheticPointerInput(
+	IN	HANDLE		Device,
+	IN	PCVOID		PointerInfo,
+	IN	ULONG		Count);
+
 KXUSERAPI BOOL WINAPI GetPointerPenInfo(
 	IN	DWORD	PointerId,
 	OUT	LPVOID	PenInfo);
@@ -372,6 +412,9 @@ KXUSERAPI UINT WINAPI GetDpiForSystem(
 
 KXUSERAPI UINT WINAPI GetDpiForWindow(
 	IN	HWND	Window);
+
+KXUSERAPI UINT WINAPI GetSystemDpiForProcess(
+	IN	HANDLE	ProcessHandle);
 
 KXUSERAPI BOOL WINAPI AdjustWindowRectExForDpi(
 	IN OUT	LPRECT	Rect,
