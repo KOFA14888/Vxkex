@@ -14,15 +14,28 @@ KXNETAPI INT WSAAPI GetHostNameW(
 	INT ConvertedCch;
 	PCHAR NameAnsi;
 
-	if (!NameCch) {
+	//
+	// Never allocate the buffer on the stack from a caller supplied size: a
+	// negative or absurdly large value would move the stack pointer outside of
+	// the committed stack and crash the process inside this DLL.
+	//
+
+	if (Name == NULL || NameCch <= 0 || NameCch > 0x1000) {
 		WSASetLastError(WSAEFAULT);
 		return SOCKET_ERROR;
 	}
 
-	NameAnsi = StackAlloc(CHAR, NameCch);
+	NameAnsi = LocalAlloc(LMEM_FIXED, (SIZE_T) NameCch);
+
+	if (NameAnsi == NULL) {
+		WSASetLastError(WSAENOBUFS);
+		return SOCKET_ERROR;
+	}
+
 	ReturnValue = gethostname(NameAnsi, NameCch);
 
 	if (ReturnValue == SOCKET_ERROR) {
+		LocalFree(NameAnsi);
 		return ReturnValue;
 	}
 
@@ -33,6 +46,8 @@ KXNETAPI INT WSAAPI GetHostNameW(
 		-1,
 		Name,
 		NameCch);
+
+	LocalFree(NameAnsi);
 
 	if (ConvertedCch == 0) {
 		WSASetLastError(WSAEFAULT);
@@ -89,6 +104,7 @@ KXNETAPI INT WSAAPI Ext_setsockopt(
 	INT ReturnCode;
 	INT ErrorCode;
 
+	ErrorCode = 0;
 	ReturnCode = setsockopt(
 		SocketHandle,
 		Level,
@@ -142,6 +158,7 @@ KXNETAPI INT WSAAPI Ext_getsockopt(
 	INT ReturnCode;
 	INT ErrorCode;
 
+	ErrorCode = 0;
 	ReturnCode = getsockopt(
 		SocketHandle,
 		Level,

@@ -13,10 +13,22 @@ KXNETAPI ULONG WINAPI WinHttpCreateProxyResolver(
 	IN	HINTERNET	SessionHandle,
 	OUT	HINTERNET	*Resolver)
 {
+	//
+	// Never report success with a made-up handle: applications store it and
+	// later hand it back to WinHttpGetProxyResult, WinHttpFreeProxyResult or
+	// WinHttpCloseHandle, which turns a "working" call into a crash. Reporting
+	// that the API is not implemented makes callers fall back to the Windows 7
+	// proxy APIs (WinHttpGetIEProxyConfigForCurrentUser etc.), which is what we
+	// want anyway.
+	//
+
 	KexLogUnimplementedFunctionEvent();
-	KexDebugCheckpoint();
-	*Resolver = (HINTERNET) 0x12345678;
-	return ERROR_SUCCESS;
+
+	if (Resolver != NULL) {
+		*Resolver = NULL;
+	}
+
+	return ERROR_CALL_NOT_IMPLEMENTED;
 }
 
 KXNETAPI ULONG WINAPI WinHttpGetProxyForUrlEx(

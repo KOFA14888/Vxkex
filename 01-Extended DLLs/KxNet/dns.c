@@ -27,9 +27,28 @@ KXNETAPI DNS_STATUS WINAPI DnsQueryEx(
 	// Validate parameters.
 	//
 
-	if (!Request || !Result) {
+	if (!Request || !Result || !Request->QueryName) {
 		return ERROR_INVALID_PARAMETER;
 	}
+
+	if (Request->Version != 1 || Result->Version != 1) {
+		// Version could be 3, which is only available in Win11 and above.
+		return ERROR_INVALID_PARAMETER;
+	}
+
+	if (Request->QueryCompletionCallback || Cancel) {
+		return DNS_RCODE_NOT_IMPLEMENTED;
+	}
+
+	//
+	// Clear the parts of the result that we fill in ourselves. Leaving them
+	// untouched makes callers free uninitialised pointers when the query fails.
+	//
+
+	Result->QueryStatus = 0;
+	Result->QueryOptions = 0;
+	Result->QueryRecords = NULL;
+	Result->Reserved = NULL;
 
 	KexLogDebugEvent(
 		L"DnsQueryEx called\r\n\r\n"
@@ -49,22 +68,6 @@ KXNETAPI DNS_STATUS WINAPI DnsQueryEx(
 		Request->InterfaceIndex,
 		Request->QueryCompletionCallback,
 		Request->QueryContext);
-
-	if (Request->Version != 1 || Result->Version != 1) {
-		// Version could be 3, which is only available in Win11 and above.
-		KexDebugCheckpoint();
-		return ERROR_INVALID_PARAMETER;
-	}
-
-	if (Request->QueryCompletionCallback) {
-		KexDebugCheckpoint();
-		return DNS_RCODE_NOT_IMPLEMENTED;
-	}
-
-	if (Cancel) {
-		KexDebugCheckpoint();
-		return DNS_RCODE_NOT_IMPLEMENTED;
-	}
 
 	//
 	// Perform the query.
