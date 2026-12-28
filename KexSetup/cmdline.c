@@ -130,11 +130,18 @@ VOID ProcessCommandLineOptions(
 		} else if (InstallerVxKexVersion > ExistingVxKexVersion) {
 			OperationMode = OperationModeUpgrade;
 		} else if (InstallerVxKexVersion == ExistingVxKexVersion) {
-			InfoBoxF(_(
-				L"VxKex is already installed. To uninstall, use the "
-				L"Add/Remove Programs control panel."));
+			//
+			// The very same version is already installed. This happens whenever a
+			// build is re-published under an existing version number, which is the
+			// normal way this fork ships fixes.
+			//
+			// Rather than telling the user to go and uninstall VxKex by hand, treat
+			// it as an upgrade: existing files are superseded (renamed and removed
+			// on the next reboot if they are still in use), the configuration is
+			// kept, and the running VxKex Center is restarted on the new files.
+			//
 
-			ExitProcess(STATUS_ALREADY_REGISTERED);
+			OperationMode = OperationModeUpgrade;
 		} else if (ExistingVxKexVersion > InstallerVxKexVersion) {
 			InfoBoxF(_(
 				L"A version of VxKex is installed on your computer that is "

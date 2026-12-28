@@ -1,6 +1,7 @@
 #define NEED_VERSION_DEFS
 #include "buildcfg.h"
 #include "kexsetup.h"
+#include <tlhelp32.h>
 #include <KseGuid.h>
 #include <taskschd.h>
 #include <shlobj.h>
@@ -1267,11 +1268,100 @@ VOID KexSetupInstall(
 	KexSetupCreateShortcuts();
 }
 
+//
+// VxKex Center keeps its own binaries open, and so do any programs that VxKex is
+// currently enabled for. Terminating the control panel before the files are
+// replaced makes an in-place update take effect immediately instead of leaving
+// the old files renamed until the next reboot.
+//
+STATIC BOOLEAN KexSetupStopKexTrayProcesses(
+	VOID)
+{
+	HANDLE Snapshot;
+	PROCESSENTRY32W Entry;
+	BOOLEAN StoppedAny;
+
+	StoppedAny = FALSE;
+	Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+
+	if (Snapshot == INVALID_HANDLE_VALUE) {
+		return FALSE;
+	}
+
+	Entry.dwSize = sizeof(Entry);
+
+	if (Process32FirstW(Snapshot, &Entry)) {
+		do {
+			if (StringEqualI(Entry.szExeFile, L"KexTray.exe")) {
+				HANDLE Process;
+
+				Process = OpenProcess(
+					PROCESS_TERMINATE | SYNCHRONIZE,
+					FALSE,
+					Entry.th32ProcessID);
+
+				if (Process != NULL) {
+					if (TerminateProcess(Process, 0)) {
+						StoppedAny = TRUE;
+					}
+
+					WaitForSingleObject(Process, 5000);
+					CloseHandle(Process);
+				}
+			}
+		} while (Process32NextW(Snapshot, &Entry));
+	}
+
+	CloseHandle(Snapshot);
+	return StoppedAny;
+}
+
+STATIC VOID KexSetupRestartKexTray(
+	VOID)
+{
+	WCHAR CommandLine[MAX_PATH];
+	STARTUPINFOW StartupInfo;
+	PROCESS_INFORMATION ProcessInformation;
+
+	StringCchPrintf(
+		CommandLine,
+		ARRAYSIZE(CommandLine),
+		L"\"%s\\KexTray.exe\"",
+		KexDir);
+
+	RtlZeroMemory(&StartupInfo, sizeof(StartupInfo));
+	StartupInfo.cb = sizeof(StartupInfo);
+
+	if (CreateProcessW(
+			NULL,
+			CommandLine,
+			NULL,
+			NULL,
+			FALSE,
+			0,
+			NULL,
+			KexDir,
+			&StartupInfo,
+			&ProcessInformation)) {
+
+		CloseHandle(ProcessInformation.hThread);
+		CloseHandle(ProcessInformation.hProcess);
+	}
+}
+
 VOID KexSetupUpgrade(
 	VOID)
 {
 	BOOLEAN Success;
+	BOOLEAN KexTrayWasRunning;
 	HKEY KeyHandle;
+
+	//
+	// Close VxKex Center so that its files can be replaced without leaving the
+	// old ones behind. It is started again at the end of the upgrade.
+	//
+
+	KexTrayWasRunning = KexSetupStopKexTrayProcesses();
 
 	//
 	// If pre-rewrite version is present, we will do a full uninstall and reinstall.
@@ -1393,6 +1483,14 @@ VOID KexSetupUpgrade(
 	//
 
 	KexSetupCreateShortcuts();
+
+	//
+	// Bring VxKex Center back, now running the freshly installed binaries.
+	//
+
+	if (KexTrayWasRunning) {
+		KexSetupRestartKexTray();
+	}
 }
 
 VOID KexSetupPatchExplorerCpiwBypass(
