@@ -120,6 +120,14 @@ NTSTATUS KexInitializeDllRewrite(
 	ASSERT (DllRewriteStringMapper == NULL);
 
 	//
+	// Capture whether the operating system already provides everything that
+	// KxNet provides, before the version spoof has had a chance to modify
+	// the value. See the comment above KexpShouldSkipNetworkDllRewrites.
+	//
+
+	KexpShouldSkipNetworkDllRewrites = (NtCurrentPeb()->OSBuildNumber >= 9600);
+
+	//
 	// Create the DLL rewrite string mapper.
 	//
 
@@ -190,6 +198,24 @@ NTSTATUS KexInitializeDllRewrite(
 // If you do that, then you will modify the entry inside the string mapper
 // itself, and cause a lot of problems.
 //
+//
+// On Windows 8.1 and later, the system networking DLLs already export every
+// function which KxNet implements (GetAddrInfoExW, GetHostNameW, DnsQueryEx,
+// WinHttpCreateProxyResolver and so on), so redirecting ws2_32, dnsapi and
+// winhttp to KxNet provides no benefit at all on such systems.
+//
+// It does cause harm, however: KxNet implements the vast majority of its exports
+// as export forwarders (see KxNet/forwards.c), and applications which resolve
+// imports with their own implementation of GetProcAddress (several game
+// launchers do) obtain the address of the forwarder string instead of the
+// address of the function, and then call it. That is a data execution
+// prevention violation which kills the application (see KxNet/faulthk.c).
+//
+// The value is captured during initialization because the version spoof, which
+// always spoofs upwards, is applied afterwards.
+//
+STATIC BOOLEAN KexpShouldSkipNetworkDllRewrites = FALSE;
+
 STATIC NTSTATUS KexpLookupDllRewriteEntry(
 	IN	PCUNICODE_STRING		DllName,
 	OUT	PUNICODE_STRING			RewrittenDllName OPTIONAL)
@@ -234,6 +260,29 @@ STATIC NTSTATUS KexpLookupDllRewriteEntry(
 		RtlPrefixUnicodeString(&ExtPrefix, &CleanDllName, TRUE)) {
 
 		CleanDllName.Length -= 7 * sizeof(WCHAR);
+	}
+
+	//
+	// On Windows 8.1 and later, don't redirect the networking DLLs to KxNet
+	// because the system already exports everything that KxNet provides.
+	// See the comment above KexpShouldSkipNetworkDllRewrites.
+	//
+
+	if (KexpShouldSkipNetworkDllRewrites) {
+		UNICODE_STRING Ws2_32;
+		UNICODE_STRING DnsApi;
+		UNICODE_STRING WinHttp;
+
+		RtlInitConstantUnicodeString(&Ws2_32, L"ws2_32");
+		RtlInitConstantUnicodeString(&DnsApi, L"dnsapi");
+		RtlInitConstantUnicodeString(&WinHttp, L"winhttp");
+
+		if (RtlEqualUnicodeString(&CleanDllName, &Ws2_32, TRUE) ||
+			RtlEqualUnicodeString(&CleanDllName, &DnsApi, TRUE) ||
+			RtlEqualUnicodeString(&CleanDllName, &WinHttp, TRUE)) {
+
+			return STATUS_STRING_MAPPER_ENTRY_NOT_FOUND;
+		}
 	}
 
 	//

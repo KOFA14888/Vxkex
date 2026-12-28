@@ -56,6 +56,58 @@ STATIC ULONG KxNetImageSize = 0;
 STATIC VOLATILE LONG KxNetForwarderFaults = 0;
 
 //
+// Applications which resolve imports with their own implementation of
+// GetProcAddress do so for every function they use, every time, so the same
+// forwarder strings are hit over and over again (a single run of one game
+// produced more than 19,000 recoveries in a few seconds). The log is a
+// memory-mapped file which grows without bound, so remember which forwarders
+// have already been reported and only write a full log entry the first time
+// each one is seen, plus a periodic summary.
+//
+
+#define KXNET_MAX_TRACKED_FORWARDERS 32
+
+typedef struct {
+	CHAR	Name[64];
+	ULONG	Count;
+} KXNET_FORWARDER_STAT, *PKXNET_FORWARDER_STAT;
+
+STATIC KXNET_FORWARDER_STAT KxNetForwarderStats[KXNET_MAX_TRACKED_FORWARDERS];
+STATIC ULONG KxNetForwarderStatsCount = 0;
+
+STATIC VOID KxNetCopyAnsiString(
+	OUT	PSTR	Destination,
+	IN	ULONG	DestinationCch,
+	IN	PCSTR	Source);
+
+STATIC BOOLEAN KxNetNoteForwarder(
+	IN	PCSTR	ForwarderString)
+{
+	ULONG Index;
+	PKXNET_FORWARDER_STAT Stat;
+
+	for (Index = 0; Index < KxNetForwarderStatsCount; ++Index) {
+		Stat = &KxNetForwarderStats[Index];
+
+		if (StringEqualA(Stat->Name, ForwarderString)) {
+			++Stat->Count;
+			return FALSE;
+		}
+	}
+
+	if (KxNetForwarderStatsCount >= (ULONG) KXNET_MAX_TRACKED_FORWARDERS) {
+		return FALSE;
+	}
+
+	Stat = &KxNetForwarderStats[KxNetForwarderStatsCount];
+	Stat->Count = 1;
+	KxNetCopyAnsiString(Stat->Name, (ULONG) ARRAYSIZE(Stat->Name), ForwarderString);
+	++KxNetForwarderStatsCount;
+
+	return TRUE;
+}
+
+//
 // Copy an ANSI string into a buffer of the given size, always
 // zero-terminating the result.
 //
@@ -284,6 +336,8 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 	CHAR ForwarderString[64];
 	CHAR CallerModuleName[MAX_PATH];
 	ULONG CallerModuleOffset;
+	ULONG FaultCount;
+	BOOLEAN ReportInDetail;
 
 	ExceptionRecord = ExceptionInfo->ExceptionRecord;
 	ContextRecord = ExceptionInfo->ContextRecord;
@@ -356,7 +410,26 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 		return EXCEPTION_CONTINUE_SEARCH;
 	}
 
-	InterlockedIncrement(&KxNetForwarderFaults);
+	FaultCount = (ULONG) InterlockedIncrement(&KxNetForwarderFaults);
+	ReportInDetail = KxNetNoteForwarder(ForwarderString);
+
+	if (!ReportInDetail) {
+		if (FaultCount % 2000U == 0) {
+			KexLogDetailEvent(
+				L"%lu calls to export forwarder strings redirected so far "
+				L"(last one: \"%hs\")",
+				FaultCount,
+				ForwarderString);
+		}
+
+#ifdef KEX_ARCH_X64
+		ContextRecord->Rip = (DWORD64) TargetAddress;
+#else
+		ContextRecord->Eip = (DWORD) TargetAddress;
+#endif
+
+		return EXCEPTION_CONTINUE_EXECUTION;
+	}
 
 	KexLogWarningEvent(
 		L"Recovered from a call to an export forwarder string\r\n\r\n"
@@ -368,7 +441,8 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 		L"GetProcAddress, which does not support export forwarders, so it\r\n"
 		L"called the address of the forwarder string instead of the address of\r\n"
 		L"the function. The call has been redirected to the real function and\r\n"
-		L"execution continues normally.",
+		L"execution continues normally.\r\n\r\n"
+		L"Further calls to the same function will not be logged individually.",
 		ForwarderString,
 		FaultAddress,
 		TargetAddress,
