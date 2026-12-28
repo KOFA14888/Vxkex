@@ -205,7 +205,49 @@ NTSTATUS NTAPI KexLdrMiniGetProcedureAddress(
 		CurrentProcedureName = (PCSTR) RVA_TO_VA(DllBase, NameRvas[Index]);
 
 		if (StringEqualA(ProcedureName, CurrentProcedureName)) {
-			*ProcedureAddress = RVA_TO_VA(DllBase, FunctionRvas[NameOrdinals[Index]]);
+			ULONG FunctionRva;
+			ULONG ExportDirectoryRva;
+
+			ExportDirectoryRva = (ULONG) ((PBYTE) ExportDirectory - (PBYTE) DllBase);
+
+			if (NameOrdinals[Index] >= ExportDirectory->NumberOfFunctions) {
+				KexLogWarningEvent(
+					L"Corrupt export table: name ordinal %lu is out of range "
+					L"(NumberOfFunctions is %lu)",
+					(ULONG) NameOrdinals[Index],
+					ExportDirectory->NumberOfFunctions);
+
+				return STATUS_INVALID_IMAGE_FORMAT;
+			}
+
+			FunctionRva = FunctionRvas[NameOrdinals[Index]];
+
+			if (FunctionRva == 0) {
+				// Unused slot in the export address table.
+				return STATUS_ENTRYPOINT_NOT_FOUND;
+			}
+
+			//
+			// If the RVA points inside the export directory itself, then the
+			// export is a forwarder: the "RVA" is really the offset of a
+			// string such as "ws2_32.accept", and the address of that string
+			// must never be handed to the caller, because calling it results
+			// in a data execution prevention violation.
+			//
+			if (FunctionRva >= ExportDirectoryRva &&
+				FunctionRva < ExportDirectoryRva + ExportDirectorySize) {
+
+				KexLogWarningEvent(
+					L"%s is an export forwarder (\"%s\") and cannot be resolved "
+					L"by KexLdrMiniGetProcedureAddress; use LdrGetProcedureAddress "
+					L"for this DLL instead",
+					ProcedureName,
+					(PCSTR) RVA_TO_VA(DllBase, FunctionRva));
+
+				return STATUS_ENTRYPOINT_NOT_FOUND;
+			}
+
+			*ProcedureAddress = RVA_TO_VA(DllBase, FunctionRva);
 			return STATUS_SUCCESS;
 		}
 	}

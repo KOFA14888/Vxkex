@@ -155,6 +155,13 @@ typedef struct {
 	PVOID			Reserved;
 } TYPEDEF_TYPE_NAME(DNS_SERVICE_CANCEL);
 
+//
+// faulthk.c
+//
+
+VOID KexNetInstallForwarderFaultHandler(
+	IN	PVOID	DllHandle);
+
 // Undocumented function from dnsapi.dll
 DNS_STATUS WINAPI DnsQueryExW(
 	IN OUT	PDNS_QUERY_INFO	QueryInfo);

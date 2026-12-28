@@ -228,6 +228,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.c" />
+    <ClCompile Include="faulthk.c" />
     <ClCompile Include="dns.c" />
     <ClCompile Include="forwards.c" />
     <ClCompile Include="gaiasync.c" />

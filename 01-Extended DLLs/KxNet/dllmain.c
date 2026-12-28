@@ -16,6 +16,15 @@ BOOL WINAPI DllMain(
 
 		Status = KexDataInitialize(&KexData);
 		ASSERT (NT_SUCCESS(Status));
+
+		//
+		// Some applications call the address of an export forwarder string
+		// because their hand-written GetProcAddress does not support
+		// forwarders. Install a handler which recovers from the resulting
+		// dep violation. See faulthk.c.
+		//
+
+		KexNetInstallForwarderFaultHandler(DllHandle);
 	}
 
 	return TRUE;
