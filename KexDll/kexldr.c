@@ -238,9 +238,10 @@ NTSTATUS NTAPI KexLdrMiniGetProcedureAddress(
 				FunctionRva < ExportDirectoryRva + ExportDirectorySize) {
 
 				KexLogWarningEvent(
-					L"%s is an export forwarder (\"%s\") and cannot be resolved "
-					L"by KexLdrMiniGetProcedureAddress; use LdrGetProcedureAddress "
-					L"for this DLL instead",
+					L"%hs is an export forwarder (\"%hs\") and cannot be "
+					L"resolved by KexLdrMiniGetProcedureAddress, so it is not "
+					L"safe to return; use LdrGetProcedureAddress for this DLL "
+					L"instead",
 					ProcedureName,
 					(PCSTR) RVA_TO_VA(DllBase, FunctionRva));
 

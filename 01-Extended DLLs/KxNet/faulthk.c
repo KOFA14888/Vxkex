@@ -346,12 +346,12 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 		KexLogWarningEvent(
 			L"Data execution prevention violation at 0x%p, inside KxNet's "
 			L"read-only data\r\n\r\n"
-			L"Called from:   %s+0x%Ix\r\n"
+			L"Called from:   %hs+0x%lx\r\n"
 			L"Cannot recover because the address does not contain a resolvable\r\n"
 			L"export forwarder string.",
 			FaultAddress,
 			CallerModuleName,
-			(ULONG_PTR) CallerModuleOffset);
+			CallerModuleOffset);
 
 		return EXCEPTION_CONTINUE_SEARCH;
 	}
@@ -360,10 +360,10 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 
 	KexLogWarningEvent(
 		L"Recovered from a call to an export forwarder string\r\n\r\n"
-		L"Forwarder string:  \"%s\"\r\n"
+		L"Forwarder string:  \"%hs\"\r\n"
 		L"Faulting address:  0x%p (KxNet read-only data)\r\n"
 		L"Real function:     0x%p\r\n"
-		L"Called from:       %s+0x%Ix\r\n\r\n"
+		L"Called from:       %hs+0x%lx\r\n\r\n"
 		L"The application resolves imports with its own implementation of\r\n"
 		L"GetProcAddress, which does not support export forwarders, so it\r\n"
 		L"called the address of the forwarder string instead of the address of\r\n"
@@ -373,7 +373,7 @@ STATIC LONG NTAPI KxNetForwarderFaultHandler(
 		FaultAddress,
 		TargetAddress,
 		CallerModuleName,
-		(ULONG_PTR) CallerModuleOffset);
+		CallerModuleOffset);
 
 #ifdef KEX_ARCH_X64
 	ContextRecord->Rip = (DWORD64) TargetAddress;
