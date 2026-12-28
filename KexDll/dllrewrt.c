@@ -108,6 +108,24 @@ NTSTATUS KexAddUpdateRemoveDllRewriteEntry(
 }
 
 //
+// On Windows 8.1 and later, the system networking DLLs already export every
+// function which KxNet implements (GetAddrInfoExW, GetHostNameW, DnsQueryEx,
+// WinHttpCreateProxyResolver and so on), so redirecting ws2_32, dnsapi and
+// winhttp to KxNet provides no benefit at all on such systems.
+//
+// It does cause harm, however: KxNet implements the vast majority of its exports
+// as export forwarders (see KxNet/forwards.c), and applications which resolve
+// imports with their own implementation of GetProcAddress (several game
+// launchers do) obtain the address of the forwarder string instead of the
+// address of the function, and then call it. That is a data execution
+// prevention violation which kills the application (see KxNet/faulthk.c).
+//
+// The value is captured during initialization because the version spoof, which
+// always spoofs upwards, is applied afterwards.
+//
+STATIC BOOLEAN KexpShouldSkipNetworkDllRewrites = FALSE;
+
+//
 // Initialize the DLL rewrite subsystem.
 //
 
@@ -198,24 +216,6 @@ NTSTATUS KexInitializeDllRewrite(
 // If you do that, then you will modify the entry inside the string mapper
 // itself, and cause a lot of problems.
 //
-//
-// On Windows 8.1 and later, the system networking DLLs already export every
-// function which KxNet implements (GetAddrInfoExW, GetHostNameW, DnsQueryEx,
-// WinHttpCreateProxyResolver and so on), so redirecting ws2_32, dnsapi and
-// winhttp to KxNet provides no benefit at all on such systems.
-//
-// It does cause harm, however: KxNet implements the vast majority of its exports
-// as export forwarders (see KxNet/forwards.c), and applications which resolve
-// imports with their own implementation of GetProcAddress (several game
-// launchers do) obtain the address of the forwarder string instead of the
-// address of the function, and then call it. That is a data execution
-// prevention violation which kills the application (see KxNet/faulthk.c).
-//
-// The value is captured during initialization because the version spoof, which
-// always spoofs upwards, is applied afterwards.
-//
-STATIC BOOLEAN KexpShouldSkipNetworkDllRewrites = FALSE;
-
 STATIC NTSTATUS KexpLookupDllRewriteEntry(
 	IN	PCUNICODE_STRING		DllName,
 	OUT	PUNICODE_STRING			RewrittenDllName OPTIONAL)
