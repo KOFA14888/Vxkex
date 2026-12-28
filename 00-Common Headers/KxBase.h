@@ -637,6 +637,12 @@ KXBASEAPI VOID WINAPI GetCurrentThreadStackLimits(
 	OUT	PULONG_PTR	LowLimit,
 	OUT	PULONG_PTR	HighLimit);
 
+KXBASEAPI BOOL WINAPI SetThreadpoolWaitEx(
+	IN OUT	PTP_WAIT					Wait,
+	IN		HANDLE						Handle OPTIONAL,
+	IN		PFILETIME					Timeout OPTIONAL,
+	IN		PVOID						Reserved);
+
 KXBASEAPI BOOL WINAPI SetThreadInformation(
 	IN	HANDLE						ThreadHandle,
 	IN	THREAD_INFORMATION_CLASS	ThreadInformationClass,
@@ -937,6 +943,10 @@ KXBASEAPI BOOL WINAPI GetOsSafeBootMode(
 
 KXBASEAPI BOOL WINAPI GetFirmwareType(
 	OUT	PFIRMWARE_TYPE	FirmwareType);
+
+KXBASEAPI HRESULT WINAPI GetMachineTypeAttributes(
+	IN	USHORT			Machine,
+	OUT	PULONG			MachineAttributes);
 
 //
 // module.c

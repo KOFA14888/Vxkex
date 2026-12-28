@@ -384,3 +384,19 @@ KXBASEAPI BOOL WINAPI GetSystemCpuSetInformation(
 
 	return TRUE;
 }
+
+//
+// Windows 10 1803 addition. The extra reserved parameter is ignored; the
+// Windows 7 implementation has no equivalent for it.
+//
+KXBASEAPI BOOL WINAPI SetThreadpoolWaitEx(
+	IN OUT	PTP_WAIT					Wait,
+	IN		HANDLE						Handle OPTIONAL,
+	IN		PFILETIME					Timeout OPTIONAL,
+	IN		PVOID						Reserved)
+{
+	UNREFERENCED_PARAMETER(Reserved);
+
+	SetThreadpoolWait(Wait, Handle, Timeout);
+	return TRUE;
+}

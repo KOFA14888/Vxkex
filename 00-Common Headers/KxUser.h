@@ -320,6 +320,11 @@ KXUSERAPI BOOL WINAPI GetPointerFramePenInfoHistory(
 	IN OUT	LPDWORD PointerCount,
 	OUT		LPVOID	PenInfo);
 
+KXUSERAPI BOOL WINAPI GetPointerDeviceProperties(
+	IN		HANDLE	Device,
+	IN OUT	PULONG	PropertyCount,
+	OUT		LPVOID	PointerDeviceProperties);
+
 KXUSERAPI BOOL WINAPI RegisterPointerInputTarget(
 	IN	HWND		Window,
 	IN	ULONG		PointerType);

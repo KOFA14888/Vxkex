@@ -71,6 +71,7 @@ EXPORTS
 	;; misc.c
 	GetOsSafeBootMode
 	GetFirmwareType
+	GetMachineTypeAttributes
 	GetSystemWindowsDirectoryW			= Ext_GetSystemWindowsDirectoryW
 	GetIsEdpEnabled
 	SubscribeEdpEnabledStateChange
@@ -141,6 +142,7 @@ EXPORTS
 	GetThreadSelectedCpuSets
 	GetThreadSelectedCpuSetMasks
 	SetThreadpoolTimerEx
+	SetThreadpoolWaitEx
 	GetSystemCpuSetInformation
 
 	;; time.c

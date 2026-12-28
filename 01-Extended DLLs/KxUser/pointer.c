@@ -401,3 +401,16 @@ KXUSERAPI BOOL WINAPI InjectSyntheticPointerInput(
 	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
 	return FALSE;
 }
+
+KXUSERAPI BOOL WINAPI GetPointerDeviceProperties(
+	IN		HANDLE	Device,
+	IN OUT	PULONG	PropertyCount,
+	OUT		LPVOID	PointerDeviceProperties)
+{
+	UNREFERENCED_PARAMETER(Device);
+	UNREFERENCED_PARAMETER(PropertyCount);
+	UNREFERENCED_PARAMETER(PointerDeviceProperties);
+
+	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}

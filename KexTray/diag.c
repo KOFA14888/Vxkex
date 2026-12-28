@@ -775,6 +775,204 @@ VOID KexTrayRunDiagnostics(
 		}
 	}
 
+	//
+	// 12. Direct3D shader compiler. Windows 7 only ships d3dcompiler_43;
+	// Unity and Unreal builds expect d3dcompiler_47 to exist.
+	//
+
+	{
+		WCHAR SystemDirectory[MAX_PATH];
+		WCHAR CompilerPath[MAX_PATH];
+
+		SystemDirectory[0] = L'\0';
+		GetSystemDirectoryW(SystemDirectory, ARRAYSIZE(SystemDirectory));
+
+		if (SystemDirectory[0] != L'\0' &&
+			SUCCEEDED(PathCchCombine(
+				CompilerPath,
+				ARRAYSIZE(CompilerPath),
+				SystemDirectory,
+				L"d3dcompiler_47.dll")) &&
+			FileExists(CompilerPath)) {
+			KexTrayAddDiagResult(
+				DiagOk,
+				L"d3dcompiler_47 \u043d\u0430 \u043c\u0435\u0441\u0442\u0435",
+				L"\u041a\u043e\u043c\u043f\u0438\u043b\u044f\u0442\u043e\u0440 \u0448\u0435\u0439\u0434\u0435\u0440\u043e\u0432 \u043d\u0430\u0439\u0434\u0435\u043d: Unity-\u0438\u0433\u0440\u044b \u0438 Unreal \u0441\u043c\u043e\u0433\u0443\u0442 \u043a\u043e\u043c\u043f\u0438\u043b\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0448\u0435\u0439\u0434\u0435\u0440\u044b.");
+		} else {
+			KexTrayAddDiagResult(
+				DiagWarn,
+				L"\u041d\u0435\u0442 d3dcompiler_47.dll",
+				L"\u0415\u0433\u043e \u0442\u0440\u0435\u0431\u0443\u044e\u0442 Unity-\u0438\u0433\u0440\u044b \u0438 Unreal \u0434\u043b\u044f \u043a\u043e\u043c\u043f\u0438\u043b\u044f\u0446\u0438\u0438 \u0448\u0435\u0439\u0434\u0435\u0440\u043e\u0432 (\u0432 Windows 7 \u0435\u0441\u0442\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0432\u0435\u0440\u0441\u0438\u044f 43)." 
+				L"\u041f\u043e\u0441\u0442\u0430\u0432\u044c\u0442\u0435 DirectX End-User Runtime \u0438\u043b\u0438 \u043f\u043e\u043b\u043e\u0436\u0438\u0442\u0435 d3dcompiler_47.dll \u0440\u044f\u0434\u043e\u043c \u0441 \u0438\u0433\u0440\u043e\u0439.");
+		}
+	}
+
+	//
+	// 13. Visual C++ 2015-2022 runtime.
+	//
+
+	{
+		WCHAR SystemDirectory[MAX_PATH];
+		WCHAR RuntimePath[MAX_PATH];
+		WCHAR CppPath[MAX_PATH];
+		BOOLEAN RuntimeFound;
+		BOOLEAN CppFound;
+
+		SystemDirectory[0] = L'\0';
+		GetSystemDirectoryW(SystemDirectory, ARRAYSIZE(SystemDirectory));
+
+		RuntimeFound = FALSE;
+		CppFound = FALSE;
+
+		if (SystemDirectory[0] != L'\0') {
+			if (SUCCEEDED(PathCchCombine(
+					RuntimePath,
+					ARRAYSIZE(RuntimePath),
+					SystemDirectory,
+					L"vcruntime140.dll"))) {
+				RuntimeFound = FileExists(RuntimePath);
+			}
+
+			if (SUCCEEDED(PathCchCombine(
+					CppPath,
+					ARRAYSIZE(CppPath),
+					SystemDirectory,
+					L"msvcp140.dll"))) {
+				CppFound = FileExists(CppPath);
+			}
+		}
+
+		if (RuntimeFound && CppFound) {
+			KexTrayAddDiagResult(
+				DiagOk,
+				L"Visual C++ 2015-2022 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d",
+				L"vcruntime140.dll \u0438 msvcp140.dll \u043d\u0430\u0439\u0434\u0435\u043d\u044b \u0432 System32.");
+		} else {
+			KexTrayAddDiagResult(
+				DiagWarn,
+				L"\u041d\u0435\u0442 Visual C++ 2015-2022",
+				L"\u041c\u043d\u043e\u0433\u0438\u0435 \u0438\u0433\u0440\u044b \u0438 \u043b\u0430\u0443\u043d\u0447\u0435\u0440\u044b \u0442\u0440\u0435\u0431\u0443\u044e\u0442 vcruntime140.dll \u0438 msvcp140.dll. \u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 \u0440\u0430\u0441\u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u044f\u0435\u043c\u044b\u0439" 
+				L"\u043f\u0430\u043a\u0435\u0442 Visual C++ 2015-2022 (x64 \u0438 x86).");
+		}
+	}
+
+	//
+	// 14. .NET Framework version - most Unity games on Mono need 4.6.2 or newer.
+	//
+
+	{
+		HKEY Key;
+		DWORD Release;
+		DWORD Type;
+		DWORD Size;
+
+		Key = NULL;
+		Release = 0;
+		Type = 0;
+		Size = sizeof(Release);
+
+		if (RegOpenKeyExW(
+				HKEY_LOCAL_MACHINE,
+				L"SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full",
+				0,
+				KEY_READ | KEY_WOW64_64KEY,
+				&Key) == ERROR_SUCCESS) {
+			RegQueryValueExW(Key, L"Release", NULL, &Type, (PBYTE) &Release, &Size);
+			RegCloseKey(Key);
+		}
+
+		if (Release >= 461808) {
+			StringCchPrintf(
+				Buffer,
+				ARRAYSIZE(Buffer),
+				L".NET Framework 4.7.2+, Release = %lu",
+				Release);
+
+			KexTrayAddDiagResult(
+				DiagOk,
+				L".NET Framework 4.7.2+",
+				Buffer);
+		} else if (Release != 0) {
+			StringCchPrintf(
+				Buffer,
+				ARRAYSIZE(Buffer),
+				L"Release = %lu",
+				Release);
+
+			KexTrayAddDiagResult(
+				DiagWarn,
+				L".NET Framework \u0443\u0441\u0442\u0430\u0440\u0435\u043b",
+				Buffer);
+		} else {
+			KexTrayAddDiagResult(
+				DiagWarn,
+				L"NET Framework 4.x \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d",
+				L"Unity-\u0438\u0433\u0440\u0430\u043c \u043d\u0430 Mono \u043d\u0443\u0436\u0435\u043d .NET Framework 4.6.2 \u0438\u043b\u0438 \u043d\u043e\u0432\u0435\u0435 (\u043b\u0443\u0447\u0448\u0435 4.8). \u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 .NET Framework" 
+				L"4.8.");
+		}
+	}
+
+	//
+	// 15. Media Foundation source reader/writer - used by the Unity Video Player.
+	//
+
+	{
+		WCHAR SystemDirectory[MAX_PATH];
+		WCHAR ReaderPath[MAX_PATH];
+
+		SystemDirectory[0] = L'\0';
+		GetSystemDirectoryW(SystemDirectory, ARRAYSIZE(SystemDirectory));
+
+		if (SystemDirectory[0] != L'\0' &&
+			SUCCEEDED(PathCchCombine(
+				ReaderPath,
+				ARRAYSIZE(ReaderPath),
+				SystemDirectory,
+				L"mfreadwrite.dll")) &&
+			FileExists(ReaderPath)) {
+			KexTrayAddDiagResult(
+				DiagOk,
+				L"\u0412\u0438\u0434\u0435\u043e \u0432 Unity \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442",
+				L"mfreadwrite.dll \u043d\u0430\u0439\u0434\u0435\u043d: Unity Video Player \u0441\u043c\u043e\u0436\u0435\u0442 \u043f\u0440\u043e\u0438\u0433\u0440\u044b\u0432\u0430\u0442\u044c \u0432\u0438\u0434\u0435\u043e \u0447\u0435\u0440\u0435\u0437 Media Foundation.");
+		} else {
+			KexTrayAddDiagResult(
+				DiagInfo,
+				L"\u0412\u0438\u0434\u0435\u043e \u0432 Unity \u043d\u0435 \u0431\u0443\u0434\u0435\u0442 \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c",
+				L"\u041d\u0435\u0442 mfreadwrite.dll: Video Player \u0432 Unity-\u0438\u0433\u0440\u0430\u0445 \u043d\u0435 \u0441\u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0442\u044c \u0432\u0438\u0434\u0435\u043e. \u0421\u0430\u043c\u0430 \u0438\u0433\u0440\u0430 \u043f\u0440\u0438 \u044d\u0442\u043e\u043c "
+				L"\u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442.");
+		}
+	}
+
+	//
+	// 16. XInput - xinput1_4 requests are redirected to xinput1_3 by VxKex.
+	//
+
+	{
+		WCHAR SystemDirectory[MAX_PATH];
+		WCHAR XinputPath[MAX_PATH];
+
+		SystemDirectory[0] = L'\0';
+		GetSystemDirectoryW(SystemDirectory, ARRAYSIZE(SystemDirectory));
+
+		if (SystemDirectory[0] != L'\0' &&
+			SUCCEEDED(PathCchCombine(
+				XinputPath,
+				ARRAYSIZE(XinputPath),
+				SystemDirectory,
+				L"xinput1_3.dll")) &&
+			FileExists(XinputPath)) {
+			KexTrayAddDiagResult(
+				DiagOk,
+				L"XInput (\u0433\u0435\u0439\u043c\u043f\u0430\u0434) \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442",
+				L"xinput1_3.dll \u043d\u0430\u0439\u0434\u0435\u043d, \u0430 \u0437\u0430\u043f\u0440\u043e\u0441\u044b xinput1_4.dll VxKex \u043f\u0435\u0440\u0435\u043d\u0430\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u043d\u0430 \u043d\u0435\u0433\u043e \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438.");
+		} else {
+			KexTrayAddDiagResult(
+				DiagInfo,
+				L"\u0413\u0435\u0439\u043c\u043f\u0430\u0434\u044b Xbox \u043d\u0435 \u0431\u0443\u0434\u0443\u0442 \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c",
+				L"\u041d\u0435\u0442 xinput1_3.dll. \u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 DirectX End-User Runtime (\u0438\u044e\u043d\u044c 2010).");
+		}
+	}
+
 	KexTrayRefreshLogs();
 }
 

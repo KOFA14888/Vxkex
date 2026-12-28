@@ -116,3 +116,22 @@ KXBASEAPI BOOL WINAPI IsEnclaveTypeSupported(
 	RtlSetLastWin32Error(ERROR_NOT_SUPPORTED);
 	return FALSE;
 }
+
+//
+// Windows 10 1903 addition, used by a few JIT engines to pick the instruction
+// set. Windows 7 has no notion of machine type attributes, so the caller is
+// told that the query is not supported and falls back to CPUID probing.
+//
+KXBASEAPI HRESULT WINAPI GetMachineTypeAttributes(
+	IN	USHORT			Machine,
+	OUT	PULONG			MachineAttributes)
+{
+	UNREFERENCED_PARAMETER(Machine);
+
+	if (MachineAttributes == NULL) {
+		return E_INVALIDARG;
+	}
+
+	*MachineAttributes = 0;
+	return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+}

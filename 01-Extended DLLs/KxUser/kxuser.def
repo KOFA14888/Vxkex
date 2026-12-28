@@ -61,6 +61,7 @@ EXPORTS
 	GetPointerFrameInfoHistory
 	GetPointerFramePenInfo
 	GetPointerFramePenInfoHistory
+	GetPointerDeviceProperties
 	RegisterPointerInputTarget
 	UnregisterPointerInputTarget
 	CreateSyntheticPointerDevice
